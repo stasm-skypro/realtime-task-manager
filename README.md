@@ -6,32 +6,45 @@
 project/
 ├── app/
 │   ├── api/
-│   │   ├── __init__.py
 │   │   ├── endpoints/
-│   │   │   ├── __init__.py
 │   │   │   ├── tasks.py
 │   │   │   └── users.py
 │   │   └── schemas/
-│   │       ├── __init__.py
 │   │       ├── task.py
 │   │       └── user.py
-│   ├── core/
+│   │
+│   ├── services/
 │   │   ├── __init__.py
+│   │   ├── tasks.py
+│   │   └── users.py
+│   │
+│   ├── repositories/
+│   │   ├── __init__.py
+│   │   ├── tasks.py
+│   │   └── users.py
+│   │
+│   ├── db/
+│   │   ├── database.py
+│   │   ├── models.py
+│   │   └── session.py
+│   │
+│   ├── core/
 │   │   ├── config.py
 │   │   └── security.py
-│   ├── db/
-│   │   ├── __init__.py
-│   │   ├── models.py
-│   │   └── database.py
+│   │
 │   └── __init__.py
+│
 ├── tests/
-│   ├── __init__.py
-│   ├── test_endpoints.py
-│   └── test_models.py
+│   ├── repositories/
+│   ├── services/
+│   ├── api/
+│   └── ...
+│
 ├── .env
 ├── .gitignore
 ├── main.py
-├── pyproject.toml
+├── requirements.txt
 ├── README.md
-└── requirements.txt
+├── pyrightconfig.json
+└── pyproject.toml
 ```

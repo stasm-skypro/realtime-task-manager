@@ -1,10 +1,12 @@
 """
-Pydantic модели для представления задач.
+Модуль, содержащий схемы данных для работы с задачами в API.
 """
 
 from pydantic import BaseModel, Field
 
-CHARACTER_PATTERN = r"^[a-zA-Zа-яА-ЯёЁ\s]+$"
+CHARACTER_PATTERN = (
+    r"^[a-zA-Zа-яА-ЯёЁ\s]+$"  # Разрешаем только буквы (латиница и кириллица) и пробелы в названии задачи.
+)
 
 
 class TaskBase(BaseModel):
@@ -49,34 +51,6 @@ class TaskReturn(TaskBase):
     updated_at: str = Field(..., description="Дата и время последнего обновления задачи в формате ISO 8601")
     deadline: str | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
     priority: int = Field(..., description="Приоритет задачи (целое число)")
-
-    class Config:
-        orm_mode = True
-
-
-class UserBase(BaseModel):
-    """
-    Базовая модель пользователя, содержащая общие поля.
-    """
-
-    username: str = Field(..., description="Имя пользователя", max_length=30, pattern=CHARACTER_PATTERN)
-
-
-class UserCreate(UserBase):
-    """
-    Модель для создания нового пользователя.
-    """
-
-    password: str = Field(..., description="Пароль пользователя", min_length=6, max_length=128)
-    password_confirm: str = Field(..., description="Подтверждение пароля", min_length=6, max_length=128)
-
-
-class UserReturn(UserBase):
-    """
-    Модель для возвращения информации о пользователе.
-    """
-
-    id: int = Field(..., description="ID пользователя")
 
     class Config:
         orm_mode = True

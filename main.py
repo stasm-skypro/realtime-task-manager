@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api.endpoints.v1.tasks import router as tasks_router
+from app.tasks.api.v1.tasks import router as tasks_router
 from app.users.api.v1.users import router as users_router
 
 app = FastAPI()

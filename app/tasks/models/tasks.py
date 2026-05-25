@@ -30,15 +30,3 @@ class Task(Base):
 
     def __repr__(self) -> str:
         return f"<Task {self.id} {self.title}>"
-
-
-class User(Base):
-    """
-    Модель пользователя.
-    """
-
-    __tablename__ = "users"
-
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    username: Mapped[str] = mapped_column(String(30), unique=True, index=True)
-    password: Mapped[str] = mapped_column(String(128))

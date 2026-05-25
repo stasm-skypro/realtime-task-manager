@@ -3,9 +3,11 @@
 таких как получение информации о пользователе, создание нового пользователя и удаление существующего пользователя.
 """
 
+from app.users.repository.users import UserRepository
+
 
 class UserService:
-    def __init__(self, user_repository):
+    def __init__(self, user_repository: UserRepository):
         self.user_repository = user_repository
 
     def get_user(self, user_id):

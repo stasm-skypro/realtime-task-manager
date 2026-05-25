@@ -5,7 +5,7 @@
 
 from sqlalchemy.orm import Session
 
-from app.db.models import User
+from app.users.models.users import User
 
 
 class UserRepository:

@@ -52,3 +52,31 @@ class TaskReturn(TaskBase):
 
     class Config:
         orm_mode = True
+
+
+class UserBase(BaseModel):
+    """
+    Базовая модель пользователя, содержащая общие поля.
+    """
+
+    username: str = Field(..., description="Имя пользователя", max_length=30, pattern=CHARACTER_PATTERN)
+
+
+class UserCreate(UserBase):
+    """
+    Модель для создания нового пользователя.
+    """
+
+    password: str = Field(..., description="Пароль пользователя", min_length=6, max_length=128)
+    password_confirm: str = Field(..., description="Подтверждение пароля", min_length=6, max_length=128)
+
+
+class UserReturn(UserBase):
+    """
+    Модель для возвращения информации о пользователе.
+    """
+
+    id: int = Field(..., description="ID пользователя")
+
+    class Config:
+        orm_mode = True

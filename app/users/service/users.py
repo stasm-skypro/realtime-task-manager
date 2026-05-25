@@ -13,18 +13,30 @@ class UserService:
         self.user_repository = user_repository
 
     def get_user(self, user_id):
+        """
+        Получить информацию о пользователе по его ID.
+        -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+        """
         user = self.user_repository.get_user_by_id(user_id)
         if not user:
             raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден")
         return user
 
     def create_user(self, user_data):
+        """
+        Создать нового пользователя с предоставленными данными.
+        -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
+        """
         username = user_data.get("username")
         if self.user_repository.get_user_by_username(username):
             raise HTTPException(status_code=400, detail=f"Пользователь с именем {username} уже существует")
         return self.user_repository.create_user(user_data)
 
     def delete_user(self, user_id):
+        """
+        Удалить пользователя по его ID.
+        -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+        """
         user = self.user_repository.get_user_by_id(user_id)
         if not user:
             raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден")

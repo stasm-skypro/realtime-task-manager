@@ -5,6 +5,7 @@
 
 from sqlalchemy.orm import Session
 
+from app.users.exceptions.user import UserNotFoundException
 from app.users.models.users import User
 
 
@@ -13,7 +14,18 @@ class UserRepository:
         self.db = db
 
     def get_user_by_id(self, user_id) -> User:
-        return self.db.query(User).filter(User.id == user_id).first()
+        stmt = self.db.query(User).filter(User.id == user_id)
+        user: User | None = self.db.scalar(stmt)
+        if user is None:
+            raise UserNotFoundException(f"Пользователь с id {user_id} не найден")
+        return user
+
+    def get_user_by_username(self, username) -> User:
+        stmt = self.db.query(User).filter(User.username == username)
+        user: User | None = self.db.scalar(stmt)
+        if user is None:
+            raise UserNotFoundException(f"Пользователь с username {username} не найден")
+        return user
 
     def create_user(self, user_data) -> User:
         new_user = User(**user_data)

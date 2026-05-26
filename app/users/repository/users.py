@@ -3,6 +3,8 @@
 данных.
 """
 
+from typing import Annotated
+
 from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -45,7 +47,7 @@ class UserRepository:
         return False
 
 
-def get_user_repository(db: Session = Depends(get_db)) -> UserRepository:
+def get_user_repository(db: Annotated[Session, Depends(get_db)]) -> UserRepository:
     """
     Возвращает репозиторий пользователей для работы с базой данных.
     """

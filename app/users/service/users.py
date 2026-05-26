@@ -3,6 +3,8 @@
 таких как получение информации о пользователе, создание нового пользователя и удаление существующего пользователя.
 """
 
+from typing import Annotated
+
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -22,7 +24,6 @@ class UserService:
         -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
         """
         username = user_data.username
-        print("username:", username)
         if self.user_repository.get_user_by_username(username):
             raise HTTPException(status_code=400, detail=f"Пользователь с именем {username} уже существует")
 
@@ -52,7 +53,7 @@ class UserService:
 
 
 def get_user_service(
-    db: Session = Depends(get_db), user_repository: UserRepository = Depends(get_user_repository)
+    db: Annotated[Session, Depends(get_db)], user_repository: Annotated[UserRepository, Depends(get_user_repository)]
 ) -> UserService:
     """
     Возвращает сервис пользователей для работы с репозиторием.

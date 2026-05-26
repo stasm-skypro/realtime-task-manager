@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
 
 from app.users.schemas.users import UserCreate
@@ -9,7 +11,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 @router.post("/create")
 def create_user(
     user_data: UserCreate,
-    user_service: UserService = Depends(get_user_service),
+    user_service: Annotated[UserService, Depends(get_user_service)],
 ):
     """
     Создать нового пользователя с предоставленными данными.\n

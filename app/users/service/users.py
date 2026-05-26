@@ -14,7 +14,7 @@ class UserService:
 
     def get_user(self, user_id):
         """
-        Получить информацию о пользователе по его ID.
+        Получить информацию о пользователе по его ID.\n
         -- Если пользователь не найден, будет выброшено исключение HTTP 404.
         """
         user = self.user_repository.get_user_by_id(user_id)
@@ -24,7 +24,7 @@ class UserService:
 
     def create_user(self, user_data):
         """
-        Создать нового пользователя с предоставленными данными.
+        Создать нового пользователя с предоставленными данными.\n
         -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
         """
         username = user_data.get("username")
@@ -34,7 +34,7 @@ class UserService:
 
     def delete_user(self, user_id):
         """
-        Удалить пользователя по его ID.
+        Удалить пользователя по его ID.\n
         -- Если пользователь не найден, будет выброшено исключение HTTP 404.
         """
         user = self.user_repository.get_user_by_id(user_id)

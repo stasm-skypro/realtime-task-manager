@@ -4,15 +4,33 @@
 """
 
 from fastapi import Depends, HTTPException
+from sqlalchemy.orm import Session
 
+from app.db.database import get_db
+from app.users.models.users import User
 from app.users.repository.users import UserRepository, get_user_repository
 
 
 class UserService:
-    def __init__(self, user_repository: UserRepository = Depends(get_user_repository)):
+    def __init__(self, db: Session, user_repository: UserRepository):
         self.user_repository = user_repository
+        self.db = db
 
-    def get_user(self, user_id):
+    def create_user(self, user_data) -> User:
+        """
+        Создать нового пользователя с предоставленными данными.\n
+        -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
+        """
+        username = user_data.username
+        print("username:", username)
+        if self.user_repository.get_user_by_username(username):
+            raise HTTPException(status_code=400, detail=f"Пользователь с именем {username} уже существует")
+
+        user = self.user_repository.create_user(user_data.model_dump())
+        self.db.commit()
+        return user
+
+    def get_user(self, user_id) -> User:
         """
         Получить информацию о пользователе по его ID.\n
         -- Если пользователь не найден, будет выброшено исключение HTTP 404.
@@ -22,17 +40,7 @@ class UserService:
             raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден")
         return user
 
-    def create_user(self, user_data):
-        """
-        Создать нового пользователя с предоставленными данными.\n
-        -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
-        """
-        username = user_data.get("username")
-        if self.user_repository.get_user_by_username(username):
-            raise HTTPException(status_code=400, detail=f"Пользователь с именем {username} уже существует")
-        return self.user_repository.create_user(user_data)
-
-    def delete_user(self, user_id):
+    def delete_user(self, user_id) -> bool:
         """
         Удалить пользователя по его ID.\n
         -- Если пользователь не найден, будет выброшено исключение HTTP 404.
@@ -43,8 +51,10 @@ class UserService:
         return self.user_repository.delete_user(user_id)
 
 
-def get_user_service(user_repository: UserRepository) -> UserService:
+def get_user_service(
+    db: Session = Depends(get_db), user_repository: UserRepository = Depends(get_user_repository)
+) -> UserService:
     """
     Возвращает сервис пользователей для работы с репозиторием.
     """
-    return UserService(user_repository)
+    return UserService(db=db, user_repository=user_repository)

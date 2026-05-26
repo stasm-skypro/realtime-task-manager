@@ -24,11 +24,16 @@ class UserCreate(UserBase):
     password_confirm: str = Field(..., description="Подтверждение пароля", max_length=128)
 
     @model_validator(mode="before")
-    @classmethod
-    def passwords_match(cls, values: dict) -> dict:
-        if values.get("password") != values.get("password_confirm"):
+    def passwords_match(self):
+        if self.password != self.password_confirm:
             raise ValueError("Passwords do not match")
-        return values
+        return self
+
+    # @classmethod
+    # def passwords_match(cls, values: dict) -> dict:
+    #     if values.get("password") != values.get("password_confirm"):
+    #         raise ValueError("Passwords do not match")
+    #     return values
 
 
 class UserReturn(UserBase):

@@ -6,6 +6,7 @@
 from typing import Annotated
 
 from fastapi import Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -23,12 +24,16 @@ class UserService:
         Создать нового пользователя с предоставленными данными.\n
         -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
         """
-        username = user_data.username
-        if self.user_repository.get_user_by_username(username):
-            raise HTTPException(status_code=400, detail=f"Пользователь с именем {username} уже существует")
+        try:
+            user = self.user_repository.create_user(user_data.model_dump())
+            self.db.commit()
 
-        user = self.user_repository.create_user(user_data.model_dump())
-        self.db.commit()
+        except IntegrityError as e:
+            self.db.rollback()
+            raise HTTPException(
+                status_code=409, detail=f"Пользователь с именем {user_data.username} уже существует"
+            ) from e
+
         return user
 
     def get_user(self, user_id) -> User:

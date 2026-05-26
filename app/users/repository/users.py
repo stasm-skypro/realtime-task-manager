@@ -17,26 +17,23 @@ class UserRepository:
         self.db = db
 
     def create_user(self, user_data: dict) -> User:
-        print("user_data:", user_data)
         new_user = User(**user_data)
         self.db.add(new_user)
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
         return new_user
+
+    def get_user_by_username(self, username) -> User:
+        stmt = select(User).where(User.username == username)
+        user: User | None = self.db.scalar(stmt)
+        if user is None:
+            raise UserNotFoundException(f"Пользователь с username {username} не найден")
+        return user
 
     def get_user_by_id(self, user_id) -> User:
         stmt = select(User).where(User.id == user_id)
         user: User | None = self.db.scalar(stmt)
         if user is None:
             raise UserNotFoundException(f"Пользователь с id {user_id} не найден")
-        return user
-
-    def get_user_by_username(self, username) -> User:
-        print("username:", username)
-        stmt = select(User).where(User.username == username)
-        user: User | None = self.db.scalar(stmt)
-        print("result user:", user)
-        if user is None:
-            raise UserNotFoundException(f"Пользователь с username {username} не найден")
         return user
 
     def delete_user(self, user_id) -> bool:

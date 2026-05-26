@@ -18,4 +18,4 @@ def create_user(
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
     """
     user = user_service.create_user(user_data)
-    return user
+    return {"id": user.id, "username": user.username}

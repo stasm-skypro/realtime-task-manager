@@ -25,7 +25,7 @@ class UserService:
         -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
         """
         try:
-            user = self.user_repository.create_user(user_data.model_dump())
+            user = self.user_repository.create_user(user_data.model_dump(exclude={"password_confirm"}))
             self.db.commit()
 
         except IntegrityError as e:
@@ -33,7 +33,6 @@ class UserService:
             raise HTTPException(
                 status_code=409, detail=f"Пользователь с именем {user_data.username} уже существует"
             ) from e
-
         return user
 
     def get_user(self, user_id) -> User:

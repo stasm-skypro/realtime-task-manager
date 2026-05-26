@@ -37,6 +37,3 @@ class UserReturn(UserBase):
     """
 
     id: int = Field(..., description="Уникальный идентификатор пользователя")
-
-    class Config:
-        orm_mode = True

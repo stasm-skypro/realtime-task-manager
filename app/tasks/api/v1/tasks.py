@@ -4,7 +4,7 @@
 
 from fastapi import APIRouter
 
-router = APIRouter(prefix="tasks", tags=["tasks"])
+router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
 @router.post("/", summary="Создать новую задачу")

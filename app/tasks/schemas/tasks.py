@@ -51,6 +51,3 @@ class TaskReturn(TaskBase):
     updated_at: str = Field(..., description="Дата и время последнего обновления задачи в формате ISO 8601")
     deadline: str | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
     priority: int = Field(..., description="Приоритет задачи (целое число)")
-
-    class Config:
-        orm_mode = True

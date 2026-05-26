@@ -40,3 +40,10 @@ class UserRepository:
             self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
             return True
         return False
+
+
+def get_user_repository(db: Session) -> UserRepository:
+    """
+    Возвращает репозиторий пользователей для работы с базой данных.
+    """
+    return UserRepository(db)

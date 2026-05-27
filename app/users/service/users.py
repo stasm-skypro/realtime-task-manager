@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
+from app.users.exceptions.user import UserNotFoundException
 from app.users.models.users import User
 from app.users.repository.users import UserRepository, get_user_repository
 
@@ -49,7 +50,7 @@ class UserService:
         """
         try:
             user: User = self.user_repository.get_user_by_id(user_id)
-        except IntegrityError as e:
+        except UserNotFoundException as e:
             raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден") from e
         return user
 
@@ -59,8 +60,8 @@ class UserService:
         """
         try:
             users = self.user_repository.get_users_list()
-        except IntegrityError as e:
-            raise HTTPException(status_code=404, detail="") from e
+        except UserNotFoundException as e:
+            raise HTTPException(status_code=404, detail="Пользователи не найдены") from e
         return users
 
     def delete_user(self, user_id) -> bool:
@@ -70,8 +71,8 @@ class UserService:
         """
         try:
             response = self.user_repository.delete_user(user_id)
-        except IntegrityError as e:
-            raise HTTPException(status_code=409, detail=f"Пользователь с id {user_id} не найден") from e
+        except UserNotFoundException as e:
+            raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден") from e
         return response is not None
 
 

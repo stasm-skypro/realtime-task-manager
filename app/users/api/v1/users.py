@@ -22,7 +22,7 @@ def create_user(
     return {"id": user.id, "username": user.username}
 
 
-@router.get("/{user_id}")
+@router.get("/{user_id}", summary="Получить пользователя по ID")
 def get_user(
     user_id: int,
     user_service: Annotated[UserService, Depends(get_user_service)],

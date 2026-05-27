@@ -27,17 +27,22 @@ def create_task(
 
 
 @router.get("/{task_id}", summary="Получить задачу по ID")
-def get_task(task_id: int):
+def get_task(
+    task_id: int,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+):
     """
     Получает задачу по ее ID.
+    -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
-    return {"task_id": task_id, "message": "Задача получена"}
+    task: Task = task_service.get_task(task_id)
+    return {"id": task.id, "title": task.title}
 
 
 @router.get("/", summary="Получить список всех задач")
-def list_tasks():
+def get_tasks():
     """
-    Получает список всех задач.
+    Получает список всех задач.\n
     """
     return {"message": "Список задач получен"}
 

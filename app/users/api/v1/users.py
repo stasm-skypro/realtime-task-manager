@@ -14,8 +14,21 @@ def create_user(
     user_service: Annotated[UserService, Depends(get_user_service)],
 ):
     """
-    Создать нового пользователя с предоставленными данными.\n
-    -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
+    Создаёт нового пользователя с предоставленными данными.\n
+    -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
     user = user_service.create_user(user_data)
+    return {"id": user.id, "username": user.username}
+
+
+@router.get("/{user_id}")
+def get_user(
+    user_id: int,
+    user_service: Annotated[UserService, Depends(get_user_service)],
+):
+    """
+    Получает информацию о пользователе по его ID.\n
+    -- Если пользователь не найден, будет выброшено исключение HTTP 409.
+    """
+    user = user_service.get_user(user_id)
     return {"id": user.id, "username": user.username}

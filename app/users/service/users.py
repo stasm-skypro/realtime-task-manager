@@ -15,6 +15,12 @@ from app.users.repository.users import UserRepository, get_user_repository
 
 
 class UserService:
+    """
+    Сервис для управления пользователями. Этот сервис взаимодействует с репозиторием пользователей для выполнения
+    операций, таких как получение информации о пользователе, создание нового пользователя и удаление существующего
+    пользователя.
+    """
+
     def __init__(self, db: Session, user_repository: UserRepository):
         self.user_repository = user_repository
         self.db = db
@@ -22,7 +28,7 @@ class UserService:
     def create_user(self, user_data) -> User:
         """
         Создать нового пользователя с предоставленными данными.\n
-        -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 400.
+        -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
         """
         try:
             user = self.user_repository.create_user(user_data.model_dump(exclude={"password_confirm"}))
@@ -38,24 +44,25 @@ class UserService:
     def get_user(self, user_id) -> User:
         """
         Получить информацию о пользователе по его ID.\n
-        -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+        -- Если пользователь не найден, будет выброшено исключение HTTP 409.
         """
         user = self.user_repository.get_user_by_id(user_id)
         if not user:
-            raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден")
+            raise HTTPException(status_code=409, detail=f"Пользователь с id {user_id} не найден")
         return user
 
     def delete_user(self, user_id) -> bool:
         """
         Удалить пользователя по его ID.\n
-        -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+        -- Если пользователь не найден, будет выброшено исключение HTTP 409.
         """
         user = self.user_repository.get_user_by_id(user_id)
         if not user:
-            raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден")
+            raise HTTPException(status_code=409, detail=f"Пользователь с id {user_id} не найден")
         return self.user_repository.delete_user(user_id)
 
 
+# Функция для получения сервиса пользователей с зависимостями.
 def get_user_service(
     db: Annotated[Session, Depends(get_db)], user_repository: Annotated[UserRepository, Depends(get_user_repository)]
 ) -> UserService:

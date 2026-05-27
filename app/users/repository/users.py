@@ -15,6 +15,11 @@ from app.users.models.users import User
 
 
 class UserRepository:
+    """
+    Репозиторий для работы с пользователями. Содержит методы для получения, создания и удаления пользователей из базы
+    данных.
+    """
+
     def __init__(self, db: Session):
         self.db = db
 
@@ -47,6 +52,7 @@ class UserRepository:
         return False
 
 
+# Функция для получения репозитория пользователей с зависимостями.
 def get_user_repository(db: Annotated[Session, Depends(get_db)]) -> UserRepository:
     """
     Возвращает репозиторий пользователей для работы с базой данных.

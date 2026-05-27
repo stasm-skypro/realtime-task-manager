@@ -31,7 +31,7 @@ class UserService:
         -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
         """
         try:
-            user = self.user_repository.create_user(user_data.model_dump(exclude={"password_confirm"}))
+            user: User = self.user_repository.create_user(user_data.model_dump(exclude={"password_confirm"}))
             self.db.commit()
 
         except IntegrityError as e:
@@ -39,6 +39,7 @@ class UserService:
             raise HTTPException(
                 status_code=409, detail=f"Пользователь с именем {user_data.username} уже существует"
             ) from e
+
         return user
 
     def get_user(self, user_id) -> User:
@@ -46,9 +47,12 @@ class UserService:
         Получить информацию о пользователе по его ID.\n
         -- Если пользователь не найден, будет выброшено исключение HTTP 409.
         """
-        user = self.user_repository.get_user_by_id(user_id)
-        if not user:
-            raise HTTPException(status_code=409, detail=f"Пользователь с id {user_id} не найден")
+        try:
+            user: User = self.user_repository.get_user_by_id(user_id)
+
+        except IntegrityError as e:
+            raise HTTPException(status_code=409, detail=f"Пользователь с id {user_id} не найден") from e
+
         return user
 
     def delete_user(self, user_id) -> bool:
@@ -56,10 +60,12 @@ class UserService:
         Удалить пользователя по его ID.\n
         -- Если пользователь не найден, будет выброшено исключение HTTP 409.
         """
-        user = self.user_repository.get_user_by_id(user_id)
-        if not user:
-            raise HTTPException(status_code=409, detail=f"Пользователь с id {user_id} не найден")
-        return self.user_repository.delete_user(user_id)
+        try:
+            result = self.user_repository.delete_user(user_id)
+        except IntegrityError as e:
+            raise HTTPException(status_code=409, detail=f"Пользователь с id {user_id} не найден") from e
+
+        return result is not None
 
 
 # Функция для получения сервиса пользователей с зависимостями.

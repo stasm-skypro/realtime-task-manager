@@ -59,7 +59,7 @@ class UserService:
         Получить список пользователей.
         """
         try:
-            users = self.user_repository.get_users_list()
+            users: list[User] = self.user_repository.get_users_list()
         except UserNotFoundException as e:
             raise HTTPException(status_code=404, detail="Пользователи не найдены") from e
         return users
@@ -70,10 +70,10 @@ class UserService:
         -- Если пользователь не найден, будет выброшено исключение HTTP 404.
         """
         try:
-            response = self.user_repository.delete_user(user_id)
+            res: bool = self.user_repository.delete_user(user_id)
         except UserNotFoundException as e:
             raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден") from e
-        return response is not None
+        return res
 
 
 # Функция для получения сервиса пользователей с зависимостями.

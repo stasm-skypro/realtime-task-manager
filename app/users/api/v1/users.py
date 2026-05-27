@@ -8,7 +8,7 @@ from app.users.service.users import UserService, get_user_service
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("/")
+@router.post("/create")
 def create_user(
     user_data: UserCreate,
     user_service: Annotated[UserService, Depends(get_user_service)],
@@ -28,18 +28,32 @@ def get_user(
 ):
     """
     Получает информацию о пользователе по его ID.\n
-    -- Если пользователь не найден, будет выброшено исключение HTTP 409.
+    -- Если пользователь не найден, будет выброшено исключение HTTP 404.
     """
     user = user_service.get_user(user_id)
     return {"id": user.id, "username": user.username}
 
 
-@router.get("/")
+@router.get("/list")
 def get_users(
     user_service: Annotated[UserService, Depends(get_user_service)],
 ):
     """
-    Получает список пользователей.
+    Получает список пользователей.\n
+    -- Если пользователей нет, то будет выброшено исключение HTTP 404.
     """
     users = user_service.get_users()
     return {"users list": users}
+
+
+@router.post("/{user_id}")
+def delete_user(
+    user_id: int,
+    user_service: Annotated[UserService, Depends(get_user_service)],
+):
+    """
+    Удаляет пользователя с ID.\n
+    -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+    """
+    response = user_service.delete_user(user_id)
+    return {"deleted": response}

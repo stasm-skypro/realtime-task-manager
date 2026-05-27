@@ -40,24 +40,39 @@ def get_task(
 
 
 @router.get("/", summary="Получить список всех задач")
-def get_tasks():
+def get_tasks(
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+):
     """
     Получает список всех задач.\n
+    -- Если задач нет, то будет выброшено исключение HTTP 404.
     """
-    return {"message": "Список задач получен"}
+    tasks: list[Task] = task_service.get_tasks()
+    return {"tasks list": tasks}
 
 
 @router.put("/{task_id}", summary="Обновить задачу по ID")
-def update_task(task_id: int):
+def update_task(
+    task_id: int,
+    task_data: TaskCreate,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+):
     """
-    Обновляет задачу по ее ID.
+    Обновляет задачу по ее ID.\n
+    -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
-    return {"task_id": task_id, "message": "Задача обновлена"}
+    task: Task = task_service.update_task(task_id, task_data)
+    return {"id": task.id, "title": task.title}
 
 
 @router.delete("/{task_id}", summary="Удалить задачу по ID")
-def delete_task(task_id: int):
+def delete_task(
+    task_id: int,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+):
     """
-    Удаляет задачу по ее ID.
+    Удаляет задачу по ее ID.\n
+    -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
-    return {"task_id": task_id, "message": "Задача удалена"}
+    response = task_service.delete_task(task_id)
+    return {"deleted": response}

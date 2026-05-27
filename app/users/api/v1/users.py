@@ -43,7 +43,7 @@ def get_users(
     Получает список пользователей.\n
     -- Если пользователей нет, то будет выброшено исключение HTTP 404.
     """
-    users = user_service.get_users()
+    users: list[User] = user_service.get_users()
     return {"users list": users}
 
 

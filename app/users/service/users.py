@@ -71,7 +71,9 @@ class UserService:
         """
         try:
             res: bool = self.user_repository.delete_user(user_id)
+            self.db.commit()
         except UserNotFoundException as e:
+            self.db.rollback()
             raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден") from e
         return res
 

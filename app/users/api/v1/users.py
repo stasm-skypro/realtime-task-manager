@@ -8,7 +8,7 @@ from app.users.service.users import UserService, get_user_service
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("/create")
+@router.post("/")
 def create_user(
     user_data: UserCreate,
     user_service: Annotated[UserService, Depends(get_user_service)],
@@ -34,7 +34,7 @@ def get_user(
     return {"id": user.id, "username": user.username}
 
 
-@router.get("/list")
+@router.get("/")
 def get_users(
     user_service: Annotated[UserService, Depends(get_user_service)],
 ):

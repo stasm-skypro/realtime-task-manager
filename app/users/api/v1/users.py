@@ -2,13 +2,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from app.users.models.users import User
 from app.users.schemas.users import UserCreate
 from app.users.service.users import UserService, get_user_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("/")
+@router.post("/", summary="Создать нового пользователя")
 def create_user(
     user_data: UserCreate,
     user_service: Annotated[UserService, Depends(get_user_service)],
@@ -17,7 +18,7 @@ def create_user(
     Создаёт нового пользователя с предоставленными данными.\n
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
-    user = user_service.create_user(user_data)
+    user: User = user_service.create_user(user_data)
     return {"id": user.id, "username": user.username}
 
 

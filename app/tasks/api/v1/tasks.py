@@ -2,17 +2,28 @@
 Модуль с эндпоинтами для работы с задачами.
 """
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+from app.tasks.models.tasks import Task
+from app.tasks.schemas.tasks import TaskCreate
+from app.tasks.service.tasks import TaskService, get_task_service
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
 @router.post("/", summary="Создать новую задачу")
-def create_task():
+def create_task(
+    task_data: TaskCreate,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+):
     """
-    Создает новую задачу.
+    Создает новую задачу с предоставленными данными.\n
+    -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
-    return {"message": "Задача создана"}
+    task: Task = task_service.create_task(task_data)
+    return {"id": task.id, "title": task.title}
 
 
 @router.get("/{task_id}", summary="Получить задачу по ID")

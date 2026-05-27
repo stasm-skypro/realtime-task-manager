@@ -72,7 +72,7 @@ class TaskService:
         """
         try:
             res: bool = self.task_repository.delete_task(task_id)
-            self.db.flush()
+            self.db.commit()
         except TaskNotFoundException as e:
             self.db.rollback()
             raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e

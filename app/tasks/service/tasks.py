@@ -3,6 +3,18 @@
 таких как получение информации о задаче, создание новой задачи и удаление существующей задачи.
 """
 
+from typing import Annotated
+
+from fastapi import Depends
+from fastapi.exceptions import HTTPException
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.db.database import get_db
+from app.tasks.exceptions.tasks import TaskNotFoundException
+from app.tasks.models.tasks import Task
+from app.tasks.repository.tasks import TaskRepository, get_task_repository
+
 
 class TaskService:
     """
@@ -10,17 +22,69 @@ class TaskService:
     таких как получение информации о задаче, создание новой задачи и удаление существующей задачи.
     """
 
-    def __init__(self, task_repository):
+    def __init__(self, db: Session, task_repository: TaskRepository):
+        self.db = db
         self.task_repository = task_repository
 
-    def get_task(self, task_id):
-        """Получить информацию о задаче по ее идентификатору."""
-        return self.task_repository.get_task(task_id)
-
     def create_task(self, task_data):
-        """Создать новую задачу с предоставленными данными."""
-        return self.task_repository.create_task(task_data)
+        """
+        Создать новую задачу с предоставленными данными.\n
+        -- Если задача с таким ID уже существует, будет выброшено исключение HTTP 409.
+        """
+        try:
+            task: Task = self.task_repository.create_task(task_data.model_dump())
+            self.db.commit()
+        except IntegrityError as e:
+            self.db.rollback()
+            raise HTTPException(
+                # Выбрасывваем именно 409, потому что 409 - это конфликт состояния ресурса, а 400 - неверный запрос.
+                status_code=409,
+                detail=f"Задача с названием {task_data.title} уже существует",
+            ) from e
+        return task
+
+    def get_task(self, task_id):
+        """
+        Получить информацию о задаче по ее ID.\n.
+        -- Если задача не найдена, будет выброшено исключение HTTP 404.
+        """
+        try:
+            task: Task = self.task_repository.get_task(task_id)
+        except TaskNotFoundException as e:
+            raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
+        return task
+
+    def get_tasks(self) -> list[Task]:
+        """
+        Получить список задач.\n
+        -- Если задлачи не найдены, будет выброшено исключение HTTP 404.
+        """
+        try:
+            tasks: list[Task] = self.task_repository.get_tasks_list()
+        except TaskNotFoundException as e:
+            raise HTTPException(status_code=404, detail="Задачи не найдены") from e
+        return tasks
 
     def delete_task(self, task_id):
-        """Удалить существующую задачу по ее идентификатору."""
-        return self.task_repository.delete_task(task_id)
+        """
+        Удалить существующую задачу по ее идентификатору.\n
+        -- Если задача не найдена, будет выброшено исключение HTTP 404.
+        """
+        try:
+            res: bool = self.task_repository.delete_task(task_id)
+            self.db.flush()
+        except TaskNotFoundException as e:
+            self.db.rollback()
+            raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
+        return res
+
+
+# Функция для получения сервиса задач с зависимостями.
+def get_task_service(
+    db: Annotated[Session, Depends(get_db)],
+    task_repository: Annotated[TaskRepository, Depends(get_task_repository)],
+) -> TaskService:
+    """
+    Возвращает сервис для управления задачами с зависимостями.
+    """
+    return TaskService(db=db, task_repository=task_repository)

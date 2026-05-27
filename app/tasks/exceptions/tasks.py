@@ -1,0 +1,7 @@
+"""
+Здесь определяются исключения, которые могут возникать при работе с задачами, такие как TaskNotFoundException.
+"""
+
+
+class TaskNotFoundException(Exception):
+    pass

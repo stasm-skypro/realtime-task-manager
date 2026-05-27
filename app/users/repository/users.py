@@ -43,13 +43,20 @@ class UserRepository:
             raise UserNotFoundException(f"Пользователь с id {user_id} не найден")
         return user
 
+    def get_users_list(self) -> list[User]:
+        stmt = select(User)
+        users: list[User] = list(self.db.scalars(stmt).all())
+        if not users:
+            raise UserNotFoundException("Пользователи не найдены.")
+        return users
+
     def delete_user(self, user_id) -> bool:
         user = self.get_user_by_id(user_id)
-        if user:
-            self.db.delete(user)
-            self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
-            return True
-        return False
+        if user is None:
+            raise UserNotFoundException(f"Пользователь с id {user_id} не найден")
+        self.db.delete(user)
+        self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
+        return True
 
 
 # Функция для получения репозитория пользователей с зависимостями.

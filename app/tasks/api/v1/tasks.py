@@ -7,13 +7,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.tasks.models.tasks import Task
-from app.tasks.schemas.tasks import TaskCreate
+from app.tasks.schemas.tasks import TaskCreate, TaskReturn
 from app.tasks.service.tasks import TaskService, get_task_service
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
-@router.post("/", summary="Создать новую задачу")
+@router.post("/", summary="Создать новую задачу", response_model=TaskReturn)
 def create_task(
     task_data: TaskCreate,
     task_service: Annotated[TaskService, Depends(get_task_service)],
@@ -23,10 +23,10 @@ def create_task(
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
     task: Task = task_service.create_task(task_data)
-    return {"id": task.id, "title": task.title}
+    return task
 
 
-@router.get("/{task_id}", summary="Получить задачу по ID")
+@router.get("/{task_id}", summary="Получить задачу по ID", response_model=TaskReturn)
 def get_task(
     task_id: int,
     task_service: Annotated[TaskService, Depends(get_task_service)],
@@ -36,10 +36,10 @@ def get_task(
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
     task: Task = task_service.get_task(task_id)
-    return {"id": task.id, "title": task.title}
+    return task
 
 
-@router.get("/", summary="Получить список всех задач")
+@router.get("/", summary="Получить список всех задач", response_model=list[TaskReturn])
 def get_tasks(
     task_service: Annotated[TaskService, Depends(get_task_service)],
 ):
@@ -48,10 +48,10 @@ def get_tasks(
     -- Если задач нет, то будет выброшено исключение HTTP 404.
     """
     tasks: list[Task] = task_service.get_tasks()
-    return {"tasks list": tasks}
+    return tasks
 
 
-@router.put("/{task_id}", summary="Обновить задачу по ID")
+@router.put("/{task_id}", summary="Обновить задачу по ID", response_model=TaskReturn)
 def update_task(
     task_id: int,
     task_data: TaskCreate,
@@ -62,7 +62,7 @@ def update_task(
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
     task: Task = task_service.update_task(task_id, task_data)
-    return {"id": task.id, "title": task.title}
+    return task
 
 
 @router.delete("/{task_id}", summary="Удалить задачу по ID")

@@ -4,7 +4,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 CHARACTER_PATTERN = (
     r"^[a-zA-Zа-яА-ЯёЁ\s0-9]+$"  # Разрешаем только буквы (латиница и кириллица) и пробелы в названии задачи.
@@ -46,6 +46,8 @@ class TaskReturn(TaskBase):
     """
     Модель для возвращения информации о задаче.
     """
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: int = Field(..., description="ID задачи")
     owner_id: int = Field(..., description="ID пользователя, который создал задачу")

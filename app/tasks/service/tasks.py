@@ -72,7 +72,9 @@ class TaskService:
         """
         try:
             task: Task = self.task_repository.update_task(task_id, task_data)
+            self.db.commit()
         except TaskNotFoundException as e:
+            self.db.rollback()
             raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
         return task
 

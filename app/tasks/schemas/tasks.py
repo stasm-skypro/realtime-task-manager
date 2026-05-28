@@ -26,6 +26,7 @@ class TaskCreate(TaskBase):
     Модель для создания новой задачи.
     """
 
+    owner_id: int  # На время разработки. Потом убрать и добавлять автоматом через авторизацию пользователя
     assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
     deadline: datetime | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
     priority: int = Field(..., description="Приоритет задачи (целое число)")

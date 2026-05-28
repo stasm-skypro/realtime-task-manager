@@ -3,9 +3,9 @@
 """
 
 from sqlalchemy import String
-from sqlalchemy.orm import Mapped, declarative_base, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 
-Base = declarative_base()
+from app.db.database import Base
 
 
 class User(Base):

@@ -3,9 +3,11 @@
 """
 
 from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
 import jwt
-from fastapi.security import HTTPBearer
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import ALGORITHM, SECRET_KEY
 from app.users.exceptions.user import SecretVariablesFailedException
@@ -18,6 +20,24 @@ def create_access_token(data: dict) -> str:
     payload["exp"] = datetime.now(tz=UTC) + timedelta(minutes=30)
 
     if SECRET_KEY is None or ALGORITHM is None:
-        raise SecretVariablesFailedException("Sercret variables must set in env file")
+        raise SecretVariablesFailedException("Sercret variables must be set in environment variables")
 
     return jwt.encode(payload=payload, key=SECRET_KEY, algorithm=ALGORITHM)
+
+
+def get_current_user(credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)]) -> dict:
+    """
+    Получает текущего пользователя из токена доступа
+    """
+    token: str = credentials.credentials
+
+    if SECRET_KEY is None or ALGORITHM is None:
+        raise SecretVariablesFailedException("Sercret variables must be set in environment variables")
+
+    try:
+        payload: dict = jwt.decode(jwt=token, key=SECRET_KEY, algorithms=[ALGORITHM])
+        username: str = payload["sub"]
+        return {"username": username}
+
+    except jwt.InvalidTokenError as e:
+        raise HTTPException(status_code=401, detail="Invalid token") from e

@@ -30,6 +30,14 @@ class UserCreate(UserBase):
         return self
 
 
+class UserLogin(UserBase):
+    """
+    Модуль для ввода параметров аутентификации пользователя.
+    """
+
+    password: str = Field(..., description="Пароль пользователя", max_length=128)
+
+
 class UserReturn(UserBase):
     """
     Модель для возврата данных о пользователе, включающая уникальный идентификатор пользователя.

@@ -54,6 +54,17 @@ class UserService:
             raise HTTPException(status_code=404, detail=f"Пользователь с ID {user_id} не найден") from e
         return user
 
+    def get_user_by_name(self, username) -> User:
+        """
+        Получить информацию о пользователе по его имени.\n
+        -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+        """
+        try:
+            user: User = self.user_repository.get_user_by_username(username)
+        except UserNotFoundException as e:
+            raise HTTPException(status_code=404, detail=f"Пользователь с ID {username} не найден") from e
+        return user
+
     def get_users(self) -> list[User]:
         """
         Получить список пользователей.\n

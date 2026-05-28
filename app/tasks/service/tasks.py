@@ -39,7 +39,8 @@ class TaskService:
             raise HTTPException(
                 # Выбрасывваем именно 409, потому что 409 - это конфликт состояния ресурса, а 400 - неверный запрос.
                 status_code=409,
-                # detail=f"Задача с названием {task_data.title} уже существует",
+                # detail=f"Задача с названием {task_data.title} уже существует", # ТЕКСТ ОШИБКИ ЗАМЕНИТЬ! Я не делаю
+                # поле title уникальным. В api response нужно вывести что-то другое.
                 detail=str(e.orig),  # На время разработки!
             ) from e
         return task

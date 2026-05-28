@@ -37,7 +37,7 @@ class TaskUpdate(TaskBase):
     """
 
     assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
-    deadline: str | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
+    deadline: datetime | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
     priority: int = Field(..., description="Приоритет задачи (целое число)")
 
 
@@ -51,5 +51,5 @@ class TaskReturn(TaskBase):
     assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
     created_at: str = Field(..., description="Дата и время создания задачи в формате ISO 8601")
     updated_at: str = Field(..., description="Дата и время последнего обновления задачи в формате ISO 8601")
-    deadline: str | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
+    deadline: datetime | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
     priority: int = Field(..., description="Приоритет задачи (целое число)")

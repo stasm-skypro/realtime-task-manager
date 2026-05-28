@@ -24,9 +24,9 @@ class Task(Base):
     owner_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
     assigned_to_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now())
-    updated_at: Mapped[datetime] = mapped_column()
+    updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(), onupdate=lambda: datetime.now())
     deadline: Mapped[datetime | None] = mapped_column(nullable=True)
-    priority: Mapped[int] = mapped_column()
+    priority: Mapped[int] = mapped_column(default=0)
 
     def __repr__(self) -> str:
         return f"<Task {self.id} {self.title}>"

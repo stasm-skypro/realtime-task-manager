@@ -25,8 +25,11 @@ class TaskRepository:
 
     def create_task(self, task_data) -> Task:
         new_task = Task(**task_data)
+        print("new_task", new_task.title, "created")
         self.db.add(new_task)
+        print("new_task", new_task.title, "added")
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
+        print("new_task", new_task.title, "flushed")
         return new_task
 
     def get_task(self, task_id) -> Task:

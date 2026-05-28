@@ -2,6 +2,8 @@
 Модуль, содержащий схемы данных для работы с задачами в API.
 """
 
+from datetime import datetime
+
 from pydantic import BaseModel, Field
 
 CHARACTER_PATTERN = (
@@ -25,7 +27,7 @@ class TaskCreate(TaskBase):
     """
 
     assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
-    deadline: str | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
+    deadline: datetime | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
     priority: int = Field(..., description="Приоритет задачи (целое число)")
 
 

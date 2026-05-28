@@ -5,3 +5,7 @@
 
 class UserNotFoundException(Exception):
     pass
+
+
+class SecretVariablesFailedException(Exception):
+    pass

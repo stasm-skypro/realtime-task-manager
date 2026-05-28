@@ -2,7 +2,7 @@
 Модуль, содержащий схемы данных для работы с пользователями в API.
 """
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 CHARACTER_PATTERN = r"^[a-zA-Z0-9_]+$"  # Разрешаем только буквы, цифры и подчеркивания в имени пользователя
 
@@ -34,5 +34,7 @@ class UserReturn(UserBase):
     """
     Модель для возврата данных о пользователе, включающая уникальный идентификатор пользователя.
     """
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: int = Field(..., description="Уникальный идентификатор пользователя")

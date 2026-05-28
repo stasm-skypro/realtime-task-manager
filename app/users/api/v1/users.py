@@ -3,13 +3,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.users.models.users import User
-from app.users.schemas.users import UserCreate
+from app.users.schemas.users import UserCreate, UserReturn
 from app.users.service.users import UserService, get_user_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("/", summary="Создать нового пользователя")
+@router.post("/", summary="Создать нового пользователя", response_model=UserReturn)
 def create_user(
     user_data: UserCreate,
     user_service: Annotated[UserService, Depends(get_user_service)],
@@ -19,10 +19,10 @@ def create_user(
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
     user: User = user_service.create_user(user_data)
-    return {"id": user.id, "username": user.username}
+    return user
 
 
-@router.get("/{user_id}", summary="Получить пользователя по ID")
+@router.get("/{user_id}", summary="Получить пользователя по ID", response_model=UserReturn)
 def get_user(
     user_id: int,
     user_service: Annotated[UserService, Depends(get_user_service)],
@@ -32,10 +32,10 @@ def get_user(
     -- Если пользователь не найден, будет выброшено исключение HTTP 404.
     """
     user = user_service.get_user(user_id)
-    return {"id": user.id, "username": user.username}
+    return user
 
 
-@router.get("/")
+@router.get("/", response_model=list[UserReturn])
 def get_users(
     user_service: Annotated[UserService, Depends(get_user_service)],
 ):
@@ -44,7 +44,7 @@ def get_users(
     -- Если пользователей нет, то будет выброшено исключение HTTP 404.
     """
     users: list[User] = user_service.get_users()
-    return {"users list": users}
+    return users
 
 
 @router.post("/{user_id}")

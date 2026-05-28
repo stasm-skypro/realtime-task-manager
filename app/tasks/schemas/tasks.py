@@ -7,7 +7,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 CHARACTER_PATTERN = (
-    r"^[a-zA-Zа-яА-ЯёЁ\s0-9]+$"  # Разрешаем только буквы (латиница и кириллица) и пробелы в названии задачи.
+    r"^[a-zA-Zа-яА-ЯёЁ0-9\s]+$"  # Разрешаем только буквы (латиница и кириллица) и пробелы в названии задачи.
 )
 
 
@@ -52,7 +52,7 @@ class TaskReturn(TaskBase):
     id: int = Field(..., description="ID задачи")
     owner_id: int = Field(..., description="ID пользователя, который создал задачу")
     assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
-    created_at: str = Field(..., description="Дата и время создания задачи в формате ISO 8601")
-    updated_at: str = Field(..., description="Дата и время последнего обновления задачи в формате ISO 8601")
+    created_at: datetime = Field(..., description="Дата и время создания задачи в формате ISO 8601")
+    updated_at: datetime = Field(..., description="Дата и время последнего обновления задачи в формате ISO 8601")
     deadline: datetime | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
     priority: int = Field(..., description="Приоритет задачи (целое число)")

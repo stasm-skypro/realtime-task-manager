@@ -26,13 +26,13 @@ class TaskService:
         self.db = db
         self.task_repository = task_repository
 
-    def create_task(self, task_data):
+    def create_task(self, task_data, user):
         """
         Создать новую задачу с предоставленными данными.\n
         -- Если задача с таким ID уже существует, будет выброшено исключение HTTP 409.
         """
         try:
-            task: Task = self.task_repository.create_task(task_data.model_dump())
+            task: Task = self.task_repository.create_task(task_data.model_dump(), user.id)
             self.db.commit()
         except IntegrityError as e:
             self.db.rollback()

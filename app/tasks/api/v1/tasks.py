@@ -6,9 +6,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from app.core.security import get_current_user
 from app.tasks.models.tasks import Task
 from app.tasks.schemas.tasks import TaskCreate, TaskReturn
 from app.tasks.service.tasks import TaskService, get_task_service
+from app.users.models.users import User
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
@@ -17,12 +19,14 @@ router = APIRouter(prefix="/tasks", tags=["tasks"])
 def create_task(
     task_data: TaskCreate,
     task_service: Annotated[TaskService, Depends(get_task_service)],
+    current_user: Annotated[User, Depends(get_current_user)],
 ):
     """
     Создает новую задачу с предоставленными данными.\n
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
-    task: Task = task_service.create_task(task_data)
+    if current_user is not None:
+        task: Task = task_service.create_task(task_data, current_user)
     return task
 
 

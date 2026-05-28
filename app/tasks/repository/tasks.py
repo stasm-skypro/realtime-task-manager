@@ -23,8 +23,9 @@ class TaskRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def create_task(self, task_data) -> Task:
-        new_task = Task(**task_data)
+    def create_task(self, task_data, user_id) -> Task:
+        print("task_data:", task_data)
+        new_task = Task(user_id, **task_data)
         self.db.add(new_task)
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
         return new_task

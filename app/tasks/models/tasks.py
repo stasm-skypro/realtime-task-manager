@@ -15,14 +15,14 @@ class Task(Base):
     Модель задачи.
     """
 
-    __tablename__ = "tasks"
+    __tablename__ = "task"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     title: Mapped[str] = mapped_column(String(30), index=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     completed: Mapped[bool] = mapped_column(default=False)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    assigned_to_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
+    assigned_to_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime)
     updated_at: Mapped[datetime] = mapped_column(DateTime)
     deadline: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

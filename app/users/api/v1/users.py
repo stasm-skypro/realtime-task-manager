@@ -38,7 +38,7 @@ def login_user(
     if password is None or password != user_data.password:
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
-    access_token = create_access_token({"sub": user_data.username})
+    access_token = create_access_token({"sub": str(user.id)})
 
     response = {
         "access token": access_token,

@@ -24,10 +24,10 @@ class TaskService:
     таких как получение информации о задаче, создание новой задачи и удаление существующей задачи.
     """
 
-    def __init__(self, db: Session, task_repository: TaskRepository, user: User):
+    def __init__(self, db: Session, task_repository: TaskRepository, user_id: int):
         self.db = db
         self.task_repository = task_repository
-        self.user = user
+        self.user_id = user_id
 
     def create_task(self, task_data):
         """
@@ -35,7 +35,9 @@ class TaskService:
         -- Если задача с таким ID уже существует, будет выброшено исключение HTTP 409.
         """
         try:
-            task: Task = self.task_repository.create_task(task_data.model_dump(), self.user)
+            task_dict = task_data.model_dump()
+            task_dict["owner_id"] = self.user_id
+            task: Task = self.task_repository.create_task(task_dict)
             self.db.commit()
         except IntegrityError as e:
             self.db.rollback()
@@ -106,4 +108,4 @@ def get_task_service(
     """
     Возвращает сервис для управления задачами с зависимостями.
     """
-    return TaskService(db=db, task_repository=task_repository)
+    return TaskService(db=db, task_repository=task_repository, user_id=current_user)

@@ -26,7 +26,6 @@ class TaskCreate(TaskBase):
     Модель для создания новой задачи.
     """
 
-    owner_id: int  # На время разработки. Потом убрать и добавлять автоматом через авторизацию пользователя!
     assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
     deadline: datetime | None = Field(None, description="Срок выполнения задачи в формате ISO 8601")
     priority: int = Field(..., description="Приоритет задачи (целое число)")
@@ -50,7 +49,7 @@ class TaskReturn(TaskBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int = Field(..., description="ID задачи")
-    # owner_id: int = Field(..., description="ID пользователя, который создал задачу")
+    owner_id: int = Field(..., description="ID пользователя, который создал задачу")
     assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
     created_at: datetime = Field(..., description="Дата и время создания задачи в формате ISO 8601")
     updated_at: datetime = Field(..., description="Дата и время последнего обновления задачи в формате ISO 8601")

@@ -25,7 +25,7 @@ def create_access_token(data: dict) -> str:
     return jwt.encode(payload=payload, key=SECRET_KEY, algorithm=ALGORITHM)
 
 
-def get_current_user(credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)]) -> dict:
+def get_current_user(credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)]) -> int:
     """
     Получает текущего пользователя из токена доступа
     """
@@ -36,8 +36,8 @@ def get_current_user(credentials: Annotated[HTTPAuthorizationCredentials, Depend
 
     try:
         payload: dict = jwt.decode(jwt=token, key=SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload["sub"]
-        return {"username": username}
+        user_id: int = int(payload["sub"])
+        return user_id
 
     except jwt.InvalidTokenError as e:
         raise HTTPException(status_code=401, detail="Invalid token") from e

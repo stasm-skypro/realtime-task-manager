@@ -10,10 +10,12 @@ from fastapi.exceptions import HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.security import get_current_user
 from app.db.database import get_db
 from app.tasks.exceptions.tasks import TaskNotFoundException
 from app.tasks.models.tasks import Task
 from app.tasks.repository.tasks import TaskRepository, get_task_repository
+from app.users.models.users import User
 
 
 class TaskService:
@@ -22,17 +24,18 @@ class TaskService:
     таких как получение информации о задаче, создание новой задачи и удаление существующей задачи.
     """
 
-    def __init__(self, db: Session, task_repository: TaskRepository):
+    def __init__(self, db: Session, task_repository: TaskRepository, user: User):
         self.db = db
         self.task_repository = task_repository
+        self.user = user
 
-    def create_task(self, task_data, user):
+    def create_task(self, task_data):
         """
         Создать новую задачу с предоставленными данными.\n
         -- Если задача с таким ID уже существует, будет выброшено исключение HTTP 409.
         """
         try:
-            task: Task = self.task_repository.create_task(task_data.model_dump(), user.id)
+            task: Task = self.task_repository.create_task(task_data.model_dump(), self.user)
             self.db.commit()
         except IntegrityError as e:
             self.db.rollback()
@@ -98,6 +101,7 @@ class TaskService:
 def get_task_service(
     db: Annotated[Session, Depends(get_db)],
     task_repository: Annotated[TaskRepository, Depends(get_task_repository)],
+    current_user: Annotated[User, Depends(get_current_user)],
 ) -> TaskService:
     """
     Возвращает сервис для управления задачами с зависимостями.

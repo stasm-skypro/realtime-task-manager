@@ -33,7 +33,7 @@ def login_user(
     -- Если пользователь не найден или пароль неверный, возвращает ошибку 401 - Invalid credentials.
     """
     user = user_service.get_user_by_name(user_data.username)
-    password: str = user["password"]
+    password: str = user.password
 
     if password is None or password != user_data.password:
         raise HTTPException(status_code=401, detail="Invalid credentials")
@@ -47,12 +47,12 @@ def login_user(
     return response
 
 
-@router.get("/me", summary="Кто я", response_model=UserReturn)
-def get_me(current_user: Annotated[User, Depends(get_current_user)]) -> User:
+@router.get("/me", summary="Текущий пользователь")
+def get_me(current_user: Annotated[User, Depends(get_current_user)]) -> dict:
     """
     Получает информации о текущем пользователе.
     """
-    return current_user
+    return {"current_user": current_user}
 
 
 @router.get("/{user_id}", summary="Получить пользователя по ID", response_model=UserReturn)

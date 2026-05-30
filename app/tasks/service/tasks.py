@@ -24,10 +24,10 @@ class TaskService:
     таких как получение информации о задаче, создание новой задачи и удаление существующей задачи.
     """
 
-    def __init__(self, db: Session, task_repository: TaskRepository, user_id: int):
+    def __init__(self, db: Session, task_repository: TaskRepository, current_user_id: int):
         self.db = db
         self.task_repository = task_repository
-        self.user_id = user_id
+        self.current_user_id = current_user_id
 
     def create_task(self, task_data):
         """
@@ -36,7 +36,7 @@ class TaskService:
         """
         try:
             task_dict = task_data.model_dump()
-            task_dict["owner_id"] = self.user_id
+            task_dict["owner_id"] = self.current_user_id
             task: Task = self.task_repository.create_task(task_dict)
             self.db.commit()
         except IntegrityError as e:
@@ -108,4 +108,4 @@ def get_task_service(
     """
     Возвращает сервис для управления задачами с зависимостями.
     """
-    return TaskService(db=db, task_repository=task_repository, user_id=current_user)
+    return TaskService(db=db, task_repository=task_repository, current_user_id=current_user)

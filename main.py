@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 from app.db.database import engine
 from app.tasks.api.v2.tasks import router as tasks_router
-from app.users.api.v1.users import router as users_router
+from app.users.api.v2.users import router as users_router
 from app.users.models.users import Base
 
 app = FastAPI()

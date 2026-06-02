@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.security import create_access_token, get_current_user
+from app.users.exceptions.user import UserIntegrityException, UserNotFoundException
 from app.users.models.users import User
 from app.users.schemas.users import UserCreate, UserLogin, UserReturn
 from app.users.service.users import UserService, get_user_service
@@ -19,7 +20,10 @@ def create_user(
     Создаёт нового пользователя с предоставленными данными.\n
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
-    user: User = user_service.create_user(user_data)
+    try:
+        user: User = user_service.create_user(user_data)
+    except UserIntegrityException as e:
+        raise HTTPException(status_code=409, detail="Пользователь с таким именем уже существует") from e
     return user
 
 
@@ -64,7 +68,10 @@ def get_user(
     Получает информацию о пользователе по его ID.\n
     -- Если пользователь не найден, будет выброшено исключение HTTP 404.
     """
-    user = user_service.get_user(user_id)
+    try:
+        user = user_service.get_user(user_id)
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=f"Пользователь с ID {user_id} не найден") from e
     return user
 
 
@@ -76,7 +83,10 @@ def get_users(
     Получает список пользователей.\n
     -- Если пользователей нет, то будет выброшено исключение HTTP 404.
     """
-    users: list[User] = user_service.get_users()
+    try:
+        users: list[User] = user_service.get_users()
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail="Пользователи не найдены") from e
     return users
 
 
@@ -89,5 +99,8 @@ def delete_user(
     Удаляет пользователя с ID.\n
     -- Если пользователь не найден, будет выброшено исключение HTTP 404.
     """
-    response = user_service.delete_user(user_id)
+    try:
+        response = user_service.delete_user(user_id)
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=f"Пользователь с ID {user_id} не найден") from e
     return {"deleted": response}

@@ -9,3 +9,7 @@ class UserNotFoundException(Exception):
 
 class SecretVariablesFailedException(Exception):
     pass
+
+
+class UserIntegrityException(Exception):
+    pass

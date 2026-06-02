@@ -5,12 +5,12 @@
 
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.users.exceptions.user import UserNotFoundException
+from app.users.exceptions.user import UserIntegrityException, UserNotFoundException
 from app.users.models.users import User
 from app.users.repository.users import UserRepository, get_user_repository
 
@@ -36,57 +36,50 @@ class UserService:
             self.db.commit()
         except IntegrityError as e:
             self.db.rollback()
-            raise HTTPException(
-                # Выбрасывваем именно 409, потому что 409 - это конфликт состояния ресурса, а 400 - неверный запрос.
-                status_code=409,
-                detail=f"Пользователь с именем {user_data.username} уже существует",
-            ) from e
+            raise UserIntegrityException() from e
         return user
 
     def get_user(self, user_id) -> User:
         """
         Получить информацию о пользователе по его ID.\n
-        -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+        -- Если пользователь не найден, будет выброшено исключение UserNotFoundException.
         """
-        try:
-            user: User = self.user_repository.get_user_by_id(user_id)
-        except UserNotFoundException as e:
-            raise HTTPException(status_code=404, detail=f"Пользователь с ID {user_id} не найден") from e
+
+        user: User | None = self.user_repository.get_user_by_id(user_id)
+        if user is None:
+            raise UserNotFoundException()
         return user
 
     def get_user_by_name(self, username) -> User:
         """
         Получить информацию о пользователе по его имени.\n
-        -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+        -- Если пользователь не найден, будет выброшено исключение UserNotFoundException.
         """
-        try:
-            user: User = self.user_repository.get_user_by_username(username)
-        except UserNotFoundException as e:
-            raise HTTPException(status_code=404, detail=f"Пользователь с ID {username} не найден") from e
+        user: User = self.user_repository.get_user_by_username(username)
+        if user is None:
+            raise UserNotFoundException()
         return user
 
     def get_users(self) -> list[User]:
         """
         Получить список пользователей.\n
-        -- Если пользователи не найдены, будет выброшено исключение HTTP 404.
+        -- Если пользователи не найдены, будет выброшено исключение UserNotFoundException.
         """
-        try:
-            users: list[User] = self.user_repository.get_users_list()
-        except UserNotFoundException as e:
-            raise HTTPException(status_code=404, detail="Пользователи не найдены") from e
+        users: list[User] = self.user_repository.get_users_list()
+        if not users:
+            raise UserNotFoundException()
         return users
 
     def delete_user(self, user_id) -> bool:
         """
         Удалить пользователя по его ID.\n
-        -- Если пользователь не найден, будет выброшено исключение HTTP 404.
+        -- Если пользователь не найден, будет выброшено исключение UserNotFoundException.
         """
-        try:
-            res: bool = self.user_repository.delete_user(user_id)
-            self.db.commit()
-        except UserNotFoundException as e:
-            self.db.rollback()
-            raise HTTPException(status_code=404, detail=f"Пользователь с id {user_id} не найден") from e
+        user: User | None = self.user_repository.get_user_by_id(user_id)
+        if user is None:
+            raise UserNotFoundException()
+        res: bool = self.user_repository.delete_user(user_id)
+        self.db.commit()
         return res
 
 

@@ -103,6 +103,7 @@ class TaskService:
         if task.owner_id != self.current_user_id:
             raise HTTPException(status_code=403, detail="Access denied")
 
+        # Удаляем задачу с помощью репозитория и сохраняем изменения в базе данных.
         try:
             res: bool = self.task_repository.delete_task(task)
             self.db.commit()

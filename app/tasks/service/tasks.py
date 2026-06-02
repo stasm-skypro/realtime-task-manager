@@ -53,13 +53,8 @@ class TaskService:
     def get_task(self, task_id):
         """
         Получить информацию о задаче по ее ID.\n.
-        -- Если задача не найдена, будет выброшено исключение HTTP 404.
+        -- Если задача не найдена, будет выброшено исключение TaskNotFoundException.
         """
-        # try:
-        #     task: Task = self.task_repository.get_task(task_id)
-        # except TaskNotFoundException as e:
-        #     raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
-        # return task
         task: Task | None = self.task_repository.get_task(task_id)
         if task is None:
             raise TaskNotFoundException()
@@ -68,13 +63,8 @@ class TaskService:
     def get_tasks(self) -> list[Task]:
         """
         Получает список задач.\n
-        -- Если задлачи не найдены, будет выброшено исключение HTTP 404.
+        -- Если задлачи не найдены, будет выброшено исключение TaskNotFoundException.
         """
-        # try:
-        #     tasks: list[Task] = self.task_repository.get_tasks_list()
-        # except TaskNotFoundException as e:
-        #     raise HTTPException(status_code=404, detail="Задачи не найдены") from e
-        # return tasks
         tasks: list[Task] = self.task_repository.get_tasks_list()
         if not tasks:
             raise TaskNotFoundException()
@@ -86,19 +76,6 @@ class TaskService:
         -- Если задача не найдена, будет выброшено исключение TaskNotFoundException.
         -- Если пользователь не является владельцем задачи, будет выброшено исключение AccessDeniedException.
         """
-
-        # try:
-        #     # Проверяем принадлежность задачи текущему пользователю, чтобы предотвратить несанкционированный доступ.
-        #     task: Task = self.task_repository.get_task(task_id)
-        #     if task.owner_id != self.current_user_id:
-        #         raise HTTPException(status_code=403, detail="Access denied")
-        #     # Обновляем задачу с помощью репозитория и сохраняем изменения в базе данных.
-        #     task: Task = self.task_repository.update_task(task, task_data.model_dump(exclude_unset=True))
-        #     self.db.commit()
-        # except TaskNotFoundException as e:
-        #     self.db.rollback()
-        #     raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
-        # return task
         task: Task | None = self.task_repository.get_task(task_id)
         if task is None:
             raise TaskNotFoundException()
@@ -112,19 +89,6 @@ class TaskService:
         -- Если задача не найдена, будет выброшено исключение .
         -- Если пользователь не является владельцем задачи, будет выброшено исключение AccessDeniedException.
         """
-
-        # try:
-        #     # Проверяем принадлежность задачи текущему пользователю, чтобы предотвратить несанкционированный доступ.
-        #     task: Task = self.task_repository.get_task(task_id)
-        #     if task.owner_id != self.current_user_id:
-        #         raise HTTPException(status_code=403, detail="Access denied")
-        #     # Удаляем задачу с помощью репозитория и сохраняем изменения в базе данных.
-        #     res: bool = self.task_repository.delete_task(task)
-        #     self.db.commit()
-        # except TaskNotFoundException as e:
-        #     self.db.rollback()
-        #     raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
-        # return res
         task: Task | None = self.task_repository.get_task(task_id)
         if task is None:
             raise TaskNotFoundException()

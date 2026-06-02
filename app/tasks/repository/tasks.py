@@ -31,15 +31,11 @@ class TaskRepository:
     def get_task(self, task_id) -> Task | None:
         stmt = select(Task).where(Task.id == task_id)
         task: Task | None = self.db.scalar(stmt)
-        # if task is None:
-        #     raise TaskNotFoundException(f"Задача с id {task_id} не найдена")
         return task
 
     def get_tasks_list(self) -> list[Task]:
         stmt = select(Task)
         tasks: list[Task] = list(self.db.scalars(stmt).all())
-        # if not tasks:
-        #     raise TaskNotFoundException("Задачи не найдены.")
         return tasks
 
     def update_task(self, task, task_data) -> Task:

@@ -23,8 +23,8 @@ def create_task(
     Создает новую задачу с предоставленными данными.\n
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
-    # task: Task = task_service.create_task(task_data)
-    # return task
+    task: Task = task_service.create_task(task_data)
+    return task
 
 
 @router.get("/{task_id}", summary="Получить задачу по ID", response_model=TaskReturn)

@@ -97,8 +97,14 @@ class TaskService:
         Удаляет существующую задачу по ее идентификатору.\n
         -- Если задача не найдена, будет выброшено исключение HTTP 404.
         """
+
+        # Проверяем принадлежность задачи текущему пользователю, чтобы предотвратить несанкционированный доступ.
+        task: Task = self.task_repository.get_task(task_id)
+        if task.owner_id != self.current_user_id:
+            raise HTTPException(status_code=403, detail="Access denied")
+
         try:
-            res: bool = self.task_repository.delete_task(task_id)
+            res: bool = self.task_repository.delete_task(task)
             self.db.commit()
         except TaskNotFoundException as e:
             self.db.rollback()

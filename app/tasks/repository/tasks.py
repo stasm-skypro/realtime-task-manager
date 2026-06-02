@@ -49,10 +49,7 @@ class TaskRepository:
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
         return task
 
-    def delete_task(self, task_id) -> bool:
-        task = self.get_task(task_id)
-        if task is None:
-            raise TaskNotFoundException(f"Задача с id {task_id} не найдена")
+    def delete_task(self, task) -> bool:
         self.db.delete(task)
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
         return True

@@ -55,7 +55,7 @@ class UserService:
         Получить информацию о пользователе по его имени.\n
         -- Если пользователь не найден, будет выброшено исключение UserNotFoundException.
         """
-        user: User = self.user_repository.get_user_by_username(username)
+        user: User | None = self.user_repository.get_user_by_username(username)
         if user is None:
             raise UserNotFoundException()
         return user

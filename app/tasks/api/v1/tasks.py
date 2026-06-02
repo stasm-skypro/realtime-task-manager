@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.tasks.exceptions.tasks import AccessDeniedException, TaskNotFoundException
+from app.tasks.exceptions.tasks import AccessDeniedException, TaskIntegrityException, TaskNotFoundException
 from app.tasks.models.tasks import Task
 from app.tasks.schemas.tasks import TaskCreate, TaskReturn
 from app.tasks.service.tasks import TaskService, get_task_service
@@ -23,7 +23,10 @@ def create_task(
     Создает новую задачу с предоставленными данными.\n
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
     """
-    task: Task = task_service.create_task(task_data)
+    try:
+        task: Task = task_service.create_task(task_data)
+    except TaskIntegrityException as e:
+        raise HTTPException(status_code=409, detail="Задача с таким названием уже существует") from e
     return task
 
 

@@ -6,13 +6,12 @@
 from typing import Annotated
 
 from fastapi import Depends
-from fastapi.exceptions import HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
 from app.db.database import get_db
-from app.tasks.exceptions.tasks import AccessDeniedException, TaskNotFoundException
+from app.tasks.exceptions.tasks import AccessDeniedException, TaskIntegrityException, TaskNotFoundException
 from app.tasks.models.tasks import Task
 from app.tasks.repository.tasks import TaskRepository, get_task_repository
 from app.users.models.users import User
@@ -41,13 +40,7 @@ class TaskService:
             self.db.commit()
         except IntegrityError as e:
             self.db.rollback()
-            raise HTTPException(
-                # Выбрасывваем именно 409, потому что 409 - это конфликт состояния ресурса, а 400 - неверный запрос.
-                status_code=409,
-                # detail=f"Задача с названием {task_data.title} уже существует", # ТЕКСТ ОШИБКИ ЗАМЕНИТЬ! Я не делаю
-                # поле title уникальным. В api response нужно вывести что-то другое.
-                detail=str(e.orig),  # На время разработки!
-            ) from e
+            raise TaskIntegrityException() from e
         return task
 
     def get_task(self, task_id):

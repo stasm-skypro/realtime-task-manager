@@ -9,3 +9,7 @@ class TaskNotFoundException(Exception):
 
 class AccessDeniedException(Exception):
     pass
+
+
+class TaskIntegrityException(Exception):
+    pass

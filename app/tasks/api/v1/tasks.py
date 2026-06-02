@@ -61,6 +61,7 @@ def update_task(
     """
     Обновляет задачу по ее ID.\n
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
+    -- Если пользователь не является владельцем задачи, будет выброшено исключение HTTP 403.
     """
     # task: Task = task_service.update_task(task_id, task_data)
     # return task
@@ -82,5 +83,12 @@ def delete_task(
     Удаляет задачу по ее ID.\n
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
-    response = task_service.delete_task(task_id)
+    # response = task_service.delete_task(task_id)
+    # return {"deleted": response}
+    try:
+        response = task_service.delete_task(task_id)
+    except TaskNotFoundException as e:
+        raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
+    except AccessDeniedException as e:
+        raise HTTPException(status_code=403, detail=f"Доступ к задаче с ID {task_id} запрещен") from e
     return {"deleted": response}

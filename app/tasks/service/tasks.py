@@ -55,10 +55,14 @@ class TaskService:
         Получить информацию о задаче по ее ID.\n.
         -- Если задача не найдена, будет выброшено исключение HTTP 404.
         """
-        try:
-            task: Task = self.task_repository.get_task(task_id)
-        except TaskNotFoundException as e:
-            raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
+        # try:
+        #     task: Task = self.task_repository.get_task(task_id)
+        # except TaskNotFoundException as e:
+        #     raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
+        # return task
+        task: Task | None = self.task_repository.get_task(task_id)
+        if task is None:
+            raise TaskNotFoundException()
         return task
 
     def get_tasks(self) -> list[Task]:
@@ -66,10 +70,14 @@ class TaskService:
         Получает список задач.\n
         -- Если задлачи не найдены, будет выброшено исключение HTTP 404.
         """
-        try:
-            tasks: list[Task] = self.task_repository.get_tasks_list()
-        except TaskNotFoundException as e:
-            raise HTTPException(status_code=404, detail="Задачи не найдены") from e
+        # try:
+        #     tasks: list[Task] = self.task_repository.get_tasks_list()
+        # except TaskNotFoundException as e:
+        #     raise HTTPException(status_code=404, detail="Задачи не найдены") from e
+        # return tasks
+        tasks: list[Task] = self.task_repository.get_tasks_list()
+        if not tasks:
+            raise TaskNotFoundException()
         return tasks
 
     def update_task(self, task_id, task_data) -> Task:

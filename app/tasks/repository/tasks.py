@@ -10,7 +10,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.tasks.exceptions.tasks import TaskNotFoundException
 from app.tasks.models.tasks import Task
 
 
@@ -39,8 +38,8 @@ class TaskRepository:
     def get_tasks_list(self) -> list[Task]:
         stmt = select(Task)
         tasks: list[Task] = list(self.db.scalars(stmt).all())
-        if not tasks:
-            raise TaskNotFoundException("Задачи не найдены.")
+        # if not tasks:
+        #     raise TaskNotFoundException("Задачи не найдены.")
         return tasks
 
     def update_task(self, task, task_data) -> Task:

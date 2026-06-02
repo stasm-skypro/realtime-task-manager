@@ -4,8 +4,9 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
+from app.tasks.exceptions.tasks import AccessDeniedException, TaskNotFoundException
 from app.tasks.models.tasks import Task
 from app.tasks.schemas.tasks import TaskCreate, TaskReturn
 from app.tasks.service.tasks import TaskService, get_task_service
@@ -61,7 +62,14 @@ def update_task(
     Обновляет задачу по ее ID.\n
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
-    task: Task = task_service.update_task(task_id, task_data)
+    # task: Task = task_service.update_task(task_id, task_data)
+    # return task
+    try:
+        task: Task = task_service.update_task(task_id, task_data)
+    except TaskNotFoundException as e:
+        raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
+    except AccessDeniedException as e:
+        raise HTTPException(status_code=403, detail=f"Доступ к задаче с ID {task_id} запрещен") from e
     return task
 
 

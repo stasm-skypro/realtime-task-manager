@@ -5,3 +5,7 @@
 
 class TaskNotFoundException(Exception):
     pass
+
+
+class AccessDeniedException(Exception):
+    pass

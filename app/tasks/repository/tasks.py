@@ -29,11 +29,11 @@ class TaskRepository:
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
         return new_task
 
-    def get_task(self, task_id) -> Task:
+    def get_task(self, task_id) -> Task | None:
         stmt = select(Task).where(Task.id == task_id)
         task: Task | None = self.db.scalar(stmt)
-        if task is None:
-            raise TaskNotFoundException(f"Задача с id {task_id} не найдена")
+        # if task is None:
+        #     raise TaskNotFoundException(f"Задача с id {task_id} не найдена")
         return task
 
     def get_tasks_list(self) -> list[Task]:

@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
 from app.db.database import get_db
-from app.tasks.exceptions.tasks import TaskNotFoundException
+from app.tasks.exceptions.tasks import AccessDeniedException, TaskNotFoundException
 from app.tasks.models.tasks import Task
 from app.tasks.repository.tasks import TaskRepository, get_task_repository
 from app.users.models.users import User
@@ -79,18 +79,24 @@ class TaskService:
         -- Если пользователь не является владельцем задачи, будет выброшено исключение HTTP 403.
         """
 
-        try:
-            # Проверяем принадлежность задачи текущему пользователю, чтобы предотвратить несанкционированный доступ.
-            task: Task = self.task_repository.get_task(task_id)
-            if task.owner_id != self.current_user_id:
-                raise HTTPException(status_code=403, detail="Access denied")
-            # Обновляем задачу с помощью репозитория и сохраняем изменения в базе данных.
-            task: Task = self.task_repository.update_task(task, task_data.model_dump(exclude_unset=True))
-            self.db.commit()
-        except TaskNotFoundException as e:
-            self.db.rollback()
-            raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
-        return task
+        # try:
+        #     # Проверяем принадлежность задачи текущему пользователю, чтобы предотвратить несанкционированный доступ.
+        #     task: Task = self.task_repository.get_task(task_id)
+        #     if task.owner_id != self.current_user_id:
+        #         raise HTTPException(status_code=403, detail="Access denied")
+        #     # Обновляем задачу с помощью репозитория и сохраняем изменения в базе данных.
+        #     task: Task = self.task_repository.update_task(task, task_data.model_dump(exclude_unset=True))
+        #     self.db.commit()
+        # except TaskNotFoundException as e:
+        #     self.db.rollback()
+        #     raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
+        # return task
+        task: Task | None = self.task_repository.get_task(task_id)
+        if task is None:
+            raise TaskNotFoundException()
+        if task.owner_id != self.current_user_id:
+            raise AccessDeniedException()
+        return self.task_repository.update_task(task, task_data.model_dump(exclude_unset=True))
 
     def delete_task(self, task_id):
         """

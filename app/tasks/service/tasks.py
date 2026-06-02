@@ -77,8 +77,14 @@ class TaskService:
         Обновляет задачу по ее ID.\n
         -- Если задача не найдена, будет выброшено исключение HTTP 404.
         """
+
+        # Проверяем, что задача действительно принадлежит текущему пользователю.
+        task: Task = self.task_repository.get_task(task_id)
+        if task.owner_id != self.current_user_id:
+            raise HTTPException(status_code=403, detail="Access denied")
+
         try:
-            task: Task = self.task_repository.update_task(task_id, task_data)
+            task: Task = self.task_repository.update_task(task, task_data.model_dump(exclude_unset=True))
             self.db.commit()
         except TaskNotFoundException as e:
             self.db.rollback()

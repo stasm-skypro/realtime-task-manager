@@ -43,8 +43,7 @@ class TaskRepository:
             raise TaskNotFoundException("Задачи не найдены.")
         return tasks
 
-    def update_task(self, task_id, task_data) -> Task:
-        task = self.get_task(task_id)
+    def update_task(self, task, task_data) -> Task:
         for key, value in task_data.items():
             setattr(task, key, value)
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке

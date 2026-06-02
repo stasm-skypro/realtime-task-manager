@@ -66,8 +66,6 @@ class UserService:
         -- Если пользователи не найдены, будет выброшено исключение UserNotFoundException.
         """
         users: list[User] = self.user_repository.get_users_list()
-        if not users:
-            raise UserNotFoundException()
         return users
 
     def delete_user(self, user_id) -> bool:

@@ -59,8 +59,6 @@ class TaskService:
         -- Если задлачи не найдены, будет выброшено исключение TaskNotFoundException.
         """
         tasks: list[Task] = self.task_repository.get_tasks_list()
-        if not tasks:
-            raise TaskNotFoundException()
         return tasks
 
     def update_task(self, task_id, task_data) -> Task:

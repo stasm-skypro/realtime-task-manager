@@ -36,8 +36,6 @@ def get_task(
     Получает задачу по ее ID.
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
-    # task: Task = task_service.get_task(task_id)
-    # return task
     try:
         task: Task = task_service.get_task(task_id)
     except TaskNotFoundException as e:
@@ -53,8 +51,6 @@ def get_tasks(
     Получает список всех задач.\n
     -- Если задач нет, то будет выброшено исключение HTTP 404.
     """
-    # tasks: list[Task] = task_service.get_tasks()
-    # return tasks
     try:
         tasks: list[Task] = task_service.get_tasks()
     except TaskNotFoundException as e:
@@ -73,8 +69,6 @@ def update_task(
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
     -- Если пользователь не является владельцем задачи, будет выброшено исключение HTTP 403.
     """
-    # task: Task = task_service.update_task(task_id, task_data)
-    # return task
     try:
         task: Task = task_service.update_task(task_id, task_data)
     except TaskNotFoundException as e:
@@ -93,8 +87,6 @@ def delete_task(
     Удаляет задачу по ее ID.\n
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
     """
-    # response = task_service.delete_task(task_id)
-    # return {"deleted": response}
     try:
         response = task_service.delete_task(task_id)
     except TaskNotFoundException as e:

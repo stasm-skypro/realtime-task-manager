@@ -46,7 +46,7 @@ def login_user(
 
     response = {
         "access token": access_token,
-        "token+_type": "bearer",
+        "token type": "bearer",
     }
     return response
 

@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 def test_create_user_success(client: TestClient):
     """Тест на успешное создание пользователя."""
     response = client.post(
-        "/api/v1/users/",
+        "/api/v1/users/register",
         json={
             "username": "testuser",
             "password": "testpassword",
@@ -23,7 +23,7 @@ def test_create_user_already_exists(client: TestClient):
     """Тест на создание пользователя с уже существующим именем."""
     # Сначала создаем пользователя
     client.post(
-        "/api/v1/users/",
+        "/api/v1/users/register",
         json={
             "username": "testuser",
             "password": "testpassword",
@@ -34,7 +34,7 @@ def test_create_user_already_exists(client: TestClient):
 
     # Пытаемся создать пользователя с тем же именем
     response = client.post(
-        "/api/v1/users/",
+        "/api/v1/users/register",
         json={
             "username": "testuser",
             "password": "testpassword",
@@ -52,7 +52,7 @@ def test_login_user_success(client: TestClient):
     """Тест на успешную аутентификацию пользователя."""
     # Сначала регистрируем пользователя
     client.post(
-        "/api/v1/users/",
+        "/api/v1/users/login",
         json={
             "username": "testuser",
             "password": "testpassword",
@@ -63,7 +63,7 @@ def test_login_user_success(client: TestClient):
 
     # Аутентифицируемся
     response = client.post(
-        "/api/v1/users/",
+        "/api/v1/users/login",
         json={
             "username": "testuser",
             "password": "testpassword",

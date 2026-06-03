@@ -11,7 +11,7 @@ from app.users.service.users import UserService, get_user_service
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("/", summary="Создать нового пользователя", response_model=UserReturn)
+@router.post("/register", summary="Создать нового пользователя", response_model=UserReturn)
 def create_user(
     user_data: UserCreate,
     user_service: Annotated[UserService, Depends(get_user_service)],
@@ -27,7 +27,7 @@ def create_user(
     return user
 
 
-@router.post("", summary="Аутентифицировать пользователя")
+@router.post("/login", summary="Аутентифицировать пользователя")
 def login_user(
     user_data: UserLogin,
     user_service: Annotated[UserService, Depends(get_user_service)],

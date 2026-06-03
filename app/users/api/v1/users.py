@@ -33,7 +33,7 @@ def login_user(
     user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> dict:
     """
-    Аутентифицирует пользователя.
+    Аутентифицирует пользователя.\n
     -- Если пользователь не найден или пароль неверный, возвращает ошибку 401 - Invalid credentials.
     """
     user = user_service.get_user_by_name(user_data.username)

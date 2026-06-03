@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.database import get_db_session
@@ -8,14 +8,18 @@ from main import app
 
 # Создадим подклбчение к БД для тестов. Будеи использолвать SQLite в памяти, чтобы не создавать файл на диске.
 
-TEST_DATABASE_URL = "sqlite:///:memory:"
-test_engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+# TEST_DATABASE_URL = "sqlite:///:memory:"
+TEST_DATABASE_URL = "sqlite://"  # Используем файл для тестов, чтобы сохранять данные между тестами
+test_engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False}, poolclass=StaticPool)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
 
 
-@pytest.fixture(scope="function")
-def get_test_db_session():
-    """Фикстура для получения тестовой сессии SQLAlchemy, которая использует тестовую БД."""
+@pytest.fixture(scope="session")
+def test_db():
+    """
+    Создаёт и отдаёт тестовую сессию SQLAlchemy для использования в тестах. Все таблицы создаются в памяти, и сессия
+    закрывается после тестов.
+    """
     # Создаем все таблицы в тестовой БД
     from app.db.database import Base  # Импортируем базу данных и модели
 
@@ -30,11 +34,11 @@ def get_test_db_session():
 
 
 @pytest.fixture()
-def client(db: Session):
+def client(test_db: Session):
     """Фикстура для получения тестового клиента FastAPI, который использует тестовую БД."""
 
     def override_get_db_session():
-        yield db
+        yield test_db
 
     app.dependency_overrides[get_db_session] = override_get_db_session
     yield TestClient(app)

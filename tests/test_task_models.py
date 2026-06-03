@@ -52,4 +52,4 @@ def test_task_create_invalid_title(test_db):
             priority=1,
         )
 
-    assert "string does not match regex" in str(exc_info.value)
+    assert "String should match pattern" in str(exc_info.value)

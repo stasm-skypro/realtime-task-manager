@@ -1,5 +1,7 @@
 from datetime import datetime
 
+import pytest
+
 
 def test_task_create_success(test_db):
     """Тест для создания задачи."""
@@ -31,3 +33,23 @@ def test_task_create_success(test_db):
     assert task.assigned_to_id == 1
     assert task.deadline == datetime.strptime("2024-12-31T23:59:59", "%Y-%m-%dT%H:%M:%S")
     assert task.priority == 1
+
+
+def test_task_create_invalid_title(test_db):
+    """Тест для создания задачи с недопустимым названием."""
+    from pydantic import ValidationError
+
+    from app.tasks.schemas.tasks import TaskCreate
+
+    # Пытаемся создать задачу с недопустимым названием
+    with pytest.raises(ValidationError) as exc_info:
+        TaskCreate(
+            title="Invalid Title#!",
+            description="This task has an invalid title.",
+            completed=False,
+            assigned_to_id=1,
+            deadline=datetime.strptime("2024-12-31T23:59:59", "%Y-%m-%dT%H:%M:%S"),
+            priority=1,
+        )
+
+    assert "string does not match regex" in str(exc_info.value)

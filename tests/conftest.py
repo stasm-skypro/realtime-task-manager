@@ -10,7 +10,7 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_
 
 
 @pytest.fixture(scope="function")
-def db_session():
+def get_db_session_session():
     # Создаем все таблицы в тестовой БД
     from app.db.database import Base  # Импортируем базу данных и модели
 

@@ -9,7 +9,7 @@ from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.database import get_db
+from app.db.database import get_db_session
 from app.users.exceptions.user import UserIntegrityException, UserNotFoundException
 from app.users.models.users import User
 from app.users.repository.users import UserRepository, get_user_repository
@@ -83,7 +83,7 @@ class UserService:
 
 # Функция для получения сервиса пользователей с зависимостями.
 def get_user_service(
-    db: Annotated[Session, Depends(get_db)],
+    db: Annotated[Session, Depends(get_db_session)],
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],
 ) -> UserService:
     """

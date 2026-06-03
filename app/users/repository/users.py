@@ -9,7 +9,7 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.database import get_db
+from app.db.database import get_db_session
 from app.users.models.users import User
 
 
@@ -50,7 +50,7 @@ class UserRepository:
 
 
 # Функция для получения репозитория пользователей с зависимостями.
-def get_user_repository(db: Annotated[Session, Depends(get_db)]) -> UserRepository:
+def get_user_repository(db: Annotated[Session, Depends(get_db_session)]) -> UserRepository:
     """
     Возвращает репозиторий пользователей для работы с базой данных.
     """

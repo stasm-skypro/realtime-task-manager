@@ -9,7 +9,7 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.database import get_db
+from app.db.database import get_db_session
 from app.tasks.models.tasks import Task
 
 
@@ -51,7 +51,7 @@ class TaskRepository:
 
 
 # Функция для получения репозитория задач с зависимостями.
-def get_task_repository(db: Annotated[Session, Depends(get_db)]) -> TaskRepository:
+def get_task_repository(db: Annotated[Session, Depends(get_db_session)]) -> TaskRepository:
     """
     Возвращает репозиторий для работы с задачами для работы с базой данных.
     """

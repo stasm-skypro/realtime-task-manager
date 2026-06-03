@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
-from app.db.database import get_db
+from app.db.database import get_db_session
 from app.tasks.exceptions.tasks import AccessDeniedException, TaskIntegrityException, TaskNotFoundException
 from app.tasks.models.tasks import Task
 from app.tasks.repository.tasks import TaskRepository, get_task_repository
@@ -92,7 +92,7 @@ class TaskService:
 
 # Функция для получения сервиса задач с зависимостями.
 def get_task_service(
-    db: Annotated[Session, Depends(get_db)],
+    db: Annotated[Session, Depends(get_db_session)],
     task_repository: Annotated[TaskRepository, Depends(get_task_repository)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> TaskService:

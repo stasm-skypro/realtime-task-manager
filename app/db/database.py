@@ -18,8 +18,8 @@ def get_db_session() -> Generator[Session]:
     """
     Получает сессию базы данных. Используется в качестве зависимости в маршрутах.
     """
-    db = SessionLocal()
+    session = SessionLocal()
     try:
-        yield db
+        yield session
     finally:
-        db.close()
+        session.close()

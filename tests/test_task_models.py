@@ -1,0 +1,33 @@
+from datetime import datetime
+
+
+def test_task_create_success(test_db):
+    """Тест для создания задачи."""
+    from app.tasks.models.tasks import Task
+    from app.tasks.schemas.tasks import TaskCreate
+
+    # Создаем тестовую задачу
+    task_data = TaskCreate(
+        title="Test Task",
+        description="This is a test task.",
+        completed=False,
+        assigned_to_id=1,
+        deadline=datetime.strptime("2024-12-31T23:59:59", "%Y-%m-%dT%H:%M:%S"),
+        priority=1,
+    )
+    task_dict = task_data.model_dump()
+    task_dict["owner_id"] = 1  # Устанавливаем owner_id для теста
+    task = Task(**task_dict)
+    test_db.add(task)
+    test_db.commit()
+    test_db.refresh(task)
+
+    # Проверяем, что задача была создана
+    assert task.id is not None
+    assert task.owner_id is not None
+    assert task.title == "Test Task"
+    assert task.description == "This is a test task."
+    assert task.completed is False
+    assert task.assigned_to_id == 1
+    assert task.deadline == datetime.strptime("2024-12-31T23:59:59", "%Y-%m-%dT%H:%M:%S")
+    assert task.priority == 1

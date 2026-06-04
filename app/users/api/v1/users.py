@@ -91,7 +91,7 @@ def get_users(
     return users
 
 
-@router.post("/{user_id}")
+@router.delete("/{user_id}")
 def delete_user(
     user_id: int,
     user_service: Annotated[UserService, Depends(get_user_service)],

@@ -51,7 +51,7 @@ def test_create_user_already_exists(client: TestClient):
 def test_login_user_success(client: TestClient):
     """Тест на успешную аутентификацию пользователя."""
     # Сначала регистрируем пользователя
-    register_response = client.post(
+    client.post(
         "/api/v1/users/register",
         json={
             "username": "testuser",
@@ -60,7 +60,6 @@ def test_login_user_success(client: TestClient):
         },
         headers={"Authorization": "Bearer testtoken"},
     )
-    registered_user_data = register_response.json()
 
     # Аутентифицируемся
     login_response = client.post(
@@ -72,7 +71,7 @@ def test_login_user_success(client: TestClient):
     )
     token_data = login_response.json()
 
-    assert register_response.status_code == 200
+    assert login_response.status_code == 200
     assert "access token" in token_data
     assert token_data["token type"] == "bearer"
 

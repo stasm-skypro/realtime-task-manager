@@ -207,6 +207,6 @@ def test_get_users_not_found(client: TestClient):
 
     # Пытаемся получить список пользователей
     get_users_response = client.get("/api/v1/users/")
-    assert get_users_response.status_code == 404
+    assert get_users_response.status_code == 200
     data = get_users_response.json()
-    assert data["detail"] == "Пользователи не найдены"
+    assert data == []  # Ожидаем пустой список пользователей

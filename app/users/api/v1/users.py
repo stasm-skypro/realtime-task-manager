@@ -83,10 +83,6 @@ def get_users(
     Получает список пользователей.\n
     -- Если пользователей нет, то вернётся пустой список.
     """
-    # try:
-    #     users: list[User] = user_service.get_users()
-    # except UserNotFoundException as e:
-    #     raise HTTPException(status_code=404, detail="Пользователи не найдены") from e
     users: list[User] = user_service.get_users()
     return users
 

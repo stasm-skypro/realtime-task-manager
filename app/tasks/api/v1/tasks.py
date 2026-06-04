@@ -52,12 +52,9 @@ def get_tasks(
 ):
     """
     Получает список всех задач.\n
-    -- Если задач нет, то будет выброшено исключение HTTP 404.
+    -- Если задач нет, то будет возращен пустой список.
     """
-    try:
-        tasks: list[Task] = task_service.get_tasks()
-    except TaskNotFoundException as e:
-        raise HTTPException(status_code=404, detail="Задачи не найдены") from e
+    tasks: list[Task] = task_service.get_tasks()
     return tasks
 
 

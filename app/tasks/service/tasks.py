@@ -56,7 +56,7 @@ class TaskService:
     def get_tasks(self) -> list[Task]:
         """
         Получает список задач.\n
-        -- Если задлачи не найдены, будет выброшено исключение TaskNotFoundException.
+        -- Если задлачи не найдены, будет возвращен пустой список.
         """
         tasks: list[Task] = self.task_repository.get_tasks_list()
         return tasks

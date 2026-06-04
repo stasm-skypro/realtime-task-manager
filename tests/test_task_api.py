@@ -13,6 +13,7 @@ task_data = {
 
 @pytest.fixture
 def auth_header(client: TestClient):
+    """Фикстура для получения заголовка авторизации."""
     # Сначала регистрируем пользователя
     client.post(
         "/api/v1/users/register",
@@ -23,7 +24,6 @@ def auth_header(client: TestClient):
         },
         headers={"Authorization": "Bearer testtoken"},
     )
-
     # Аутентифицируемся
     login_response = client.post(
         "/api/v1/users/login",
@@ -33,12 +33,12 @@ def auth_header(client: TestClient):
         },
     )
     token = login_response.json()["access token"]
+    # Возвращаем заголовок авторизации
     return {"Authorization": f"Bearer {token}"}
 
 
 def test_create_task_success(client: TestClient, auth_header: dict):
     """Тест на успешное создание задачи."""
-
     response = client.post(
         "/api/v1/tasks",
         json=task_data,

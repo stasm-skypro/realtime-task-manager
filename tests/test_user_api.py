@@ -198,3 +198,15 @@ def test_get_users_success(client: TestClient):
 
     assert get_users_response.status_code == 200
     assert len(users_data) >= 3  # Убедимся, что в списке есть хотя бы 3 пользователя
+
+
+def test_get_users_not_found(client: TestClient):
+    """Тест на получение списка пользователей, когда пользователей нет."""
+    # Удаляем всех пользователей (предполагается, что в тестовой базе данных есть функция для этого)
+    client.delete("/api/v1/users/")
+
+    # Пытаемся получить список пользователей
+    get_users_response = client.get("/api/v1/users/")
+    assert get_users_response.status_code == 404
+    data = get_users_response.json()
+    assert data["detail"] == "Пользователи не найдены"

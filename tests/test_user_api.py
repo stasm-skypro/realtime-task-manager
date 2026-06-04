@@ -125,12 +125,12 @@ def test_get_me_success(client: TestClient):
             "password": "testpassword",
         },
     )
-    token_data = login_response.json()
+    token = login_response.json()["access token"]
 
     # Получаем информацию о текущем пользователе
     get_me_response = client.get(
         "/api/v1/users/me",
-        headers={"Authorization": f"Bearer {token_data['access token']}"},
+        headers={"Authorization": f"Bearer {token}"},
     )
     current_user_data = get_me_response.json()
 

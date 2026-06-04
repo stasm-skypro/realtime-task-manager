@@ -226,15 +226,13 @@ def test_delete_user_success(client: TestClient):
     )
     registered_user_data = register_response.json()
     user_id = registered_user_data["id"]
-    print("\nRegistered user ID:", user_id)
 
     # Удаляем пользователя
     delete_response = client.delete(f"/api/v1/users/{user_id}")
-    print("\ndelete_response.json():", delete_response.json())
-    assert delete_response.status_code == 204
+    assert delete_response.status_code == 200
 
     # Пытаемся получить удаленного пользователя
-    # get_user_response = client.get(f"/api/v1/users/{user_id}")
-    # assert get_user_response.status_code == 404
-    # data = get_user_response.json()
-    # assert data["detail"] == f"Пользователь с ID {user_id} не найден"
+    get_user_response = client.get(f"/api/v1/users/{user_id}")
+    assert get_user_response.status_code == 404
+    data = get_user_response.json()
+    assert data["detail"] == f"Пользователь с ID {user_id} не найден"

@@ -74,3 +74,57 @@ def test_login_user_success(client: TestClient):
     data = response.json()
     assert "access token" in data
     assert data["token type"] == "bearer"
+
+
+def test_login_user_invalid_credentials(client: TestClient):
+    """Тест на аутентификацию пользователя с неверным паролем."""
+    # Сначала регистрируем пользователя
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "username": "testuser",
+            "password": "testpassword",
+            "password_confirm": "testpassword",
+        },
+        headers={"Authorization": "Bearer testtoken"},
+    )
+
+    # Пытаемся аутентифицироваться с неверным паролем
+    response = client.post(
+        "/api/v1/users/login",
+        json={
+            "username": "testuser",
+            "password": "wrongpassword",
+        },
+    )
+
+    assert response.status_code == 401
+    data = response.json()
+    assert data["detail"] == "Invalid credentials"
+
+
+def test_get_me_success(client: TestClient):
+    """Тест на получение информации о текущем пользователе."""
+    # Сначала регистрируем пользователя
+    register_response = client.post(
+        "/api/v1/users/register",
+        json={
+            "username": "testuser",
+            "password": "testpassword",
+            "password_confirm": "testpassword",
+        },
+        headers={"Authorization": "Bearer testtoken"},
+    )
+    user_data = register_response.json()
+    print("\n", f"User data: {user_data}")
+
+    # Получаем информацию о текущем пользователе
+    response = client.get(
+        "/api/v1/users/me",
+        headers={"Authorization": f"Bearer {user_data['id']}"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["current_user"]["username"] == "testuser"
+    assert data["current_user"]["id"] == user_data["id"]

@@ -134,3 +134,17 @@ def test_get_tasks_success(client: TestClient, auth_header: dict):
     assert get_response.status_code == 200
     data = get_response.json()
     assert len(data) >= 3  # Убедимся, что в списке есть хотя бы 3 задачи
+
+
+def test_get_tasks_empty(client: TestClient, auth_header: dict):
+    """Тест на получение списка задач, когда задач нет."""
+    # Получаем список задач
+    get_response = client.get(
+        "/api/v1/tasks",
+        headers=auth_header,
+    )
+
+    assert get_response.status_code == 200
+    data = get_response.json()
+    assert isinstance(data, list)
+    assert len(data) == 0  # Убедимся, что список пустой

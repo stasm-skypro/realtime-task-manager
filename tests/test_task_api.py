@@ -106,3 +106,31 @@ def test_get_task_not_found(client: TestClient, auth_header: dict):
     assert get_response.status_code == 404
     data = get_response.json()
     assert data["detail"] == "Задача с ID 9999 не найдена"
+
+
+def test_get_tasks_success(client: TestClient, auth_header: dict):
+    """Тест на успешное получение списка задач."""
+    # Сначала создаем несколько задач
+    for i in range(3):
+        client.post(
+            "/api/v1/tasks",
+            json={
+                "title": f"Test Task {i}",
+                "description": f"This is test task {i}.",
+                "completed": False,
+                "assigned_to_id": 1,
+                "deadline": "2026-12-31",
+                "priority": i,
+            },
+            headers=auth_header,
+        )
+
+    # Получаем список задач
+    get_response = client.get(
+        "/api/v1/tasks",
+        headers=auth_header,
+    )
+
+    assert get_response.status_code == 200
+    data = get_response.json()
+    assert len(data) >= 3  # Убедимся, что в списке есть хотя бы 3 задачи

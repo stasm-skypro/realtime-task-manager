@@ -63,7 +63,7 @@ class UserService:
     def get_users(self) -> list[User]:
         """
         Получить список пользователей.\n
-        -- Если пользователи не найдены, будет выброшено исключение UserNotFoundException.
+        -- Если пользователи не найдены, будет возращен пустой список.
         """
         users: list[User] = self.user_repository.get_users_list()
         return users

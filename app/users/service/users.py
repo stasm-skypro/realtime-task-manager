@@ -76,7 +76,7 @@ class UserService:
         user: User | None = self.user_repository.get_user_by_id(user_id)
         if user is None:
             raise UserNotFoundException()
-        res: bool = self.user_repository.delete_user(user_id)
+        res: bool = self.user_repository.delete_user(user)
         self.db.commit()
         return res
 

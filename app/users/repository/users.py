@@ -44,6 +44,7 @@ class UserRepository:
         return users
 
     def delete_user(self, user) -> bool:
+        print("\nUserRepository.delete_user\n", user)
         self.db.delete(user)
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
         return True

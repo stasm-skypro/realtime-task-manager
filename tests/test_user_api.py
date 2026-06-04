@@ -51,8 +51,8 @@ def test_create_user_already_exists(client: TestClient):
 def test_login_user_success(client: TestClient):
     """Тест на успешную аутентификацию пользователя."""
     # Сначала регистрируем пользователя
-    client.post(
-        "/api/v1/users/login",
+    register_response = client.post(
+        "/api/v1/users/register",
         json={
             "username": "testuser",
             "password": "testpassword",
@@ -60,20 +60,21 @@ def test_login_user_success(client: TestClient):
         },
         headers={"Authorization": "Bearer testtoken"},
     )
+    registered_user_data = register_response.json()
 
     # Аутентифицируемся
-    response = client.post(
+    login_response = client.post(
         "/api/v1/users/login",
         json={
             "username": "testuser",
             "password": "testpassword",
         },
     )
+    token_data = login_response.json()
 
-    assert response.status_code == 200
-    data = response.json()
-    assert "access token" in data
-    assert data["token type"] == "bearer"
+    assert register_response.status_code == 200
+    assert "access token" in token_data
+    assert token_data["token type"] == "bearer"
 
 
 def test_login_user_invalid_credentials(client: TestClient):
@@ -115,16 +116,24 @@ def test_get_me_success(client: TestClient):
         },
         headers={"Authorization": "Bearer testtoken"},
     )
-    user_data = register_response.json()
-    print("\n", f"User data: {user_data}")
+    registered_user_data = register_response.json()
+
+    # Аутентифицируемся
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "username": "testuser",
+            "password": "testpassword",
+        },
+    )
+    token_data = login_response.json()
 
     # Получаем информацию о текущем пользователе
     response = client.get(
         "/api/v1/users/me",
-        headers={"Authorization": f"Bearer {user_data['id']}"},
+        headers={"Authorization": f"Bearer {token_data['access token']}"},
     )
+    current_user_data = response.json()
 
     assert response.status_code == 200
-    data = response.json()
-    assert data["current_user"]["username"] == "testuser"
-    assert data["current_user"]["id"] == user_data["id"]
+    assert current_user_data["current_user"] == registered_user_data["id"]

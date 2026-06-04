@@ -52,3 +52,57 @@ def test_create_task_success(client: TestClient, auth_header: dict):
     assert data["completed"] is False
     assert data["priority"] == 1
     assert "id" in data
+
+
+def test_create_task_missing_title(client: TestClient, auth_header: dict):
+    """Тест на создание задачи без обязательного поля title."""
+    invalid_task_data = task_data.copy()
+    del invalid_task_data["title"]
+
+    response = client.post(
+        "/api/v1/tasks",
+        json=invalid_task_data,
+        headers=auth_header,
+    )
+
+    assert response.status_code == 422
+    data = response.json()
+    assert data["detail"][0]["loc"] == ["body", "title"]
+    assert data["detail"][0]["msg"] == "Field required"
+
+
+def test_get_task_success(client: TestClient, auth_header: dict):
+    """Тест на успешное получение задачи."""
+    # Сначала создаем задачу
+    create_response = client.post(
+        "/api/v1/tasks",
+        json=task_data,
+        headers=auth_header,
+    )
+    task_id = create_response.json()["id"]
+
+    # Получаем задачу по ID
+    get_response = client.get(
+        f"/api/v1/tasks/{task_id}",
+        headers=auth_header,
+    )
+
+    assert get_response.status_code == 200
+    data = get_response.json()
+    assert data["id"] == task_id
+    assert data["title"] == "Test Task"
+    assert data["description"] == "This is a test task."
+    assert data["completed"] is False
+    assert data["priority"] == 1
+
+
+def test_get_task_not_found(client: TestClient, auth_header: dict):
+    """Тест на получение задачи по несуществующему ID."""
+    get_response = client.get(
+        "/api/v1/tasks/9999",
+        headers=auth_header,
+    )
+
+    assert get_response.status_code == 404
+    data = get_response.json()
+    assert data["detail"] == "Задача с ID 9999 не найдена"

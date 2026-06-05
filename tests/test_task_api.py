@@ -258,3 +258,32 @@ def test_update_task_invalid_data(client: TestClient, auth_header: dict):
     data = update_response.json()
     assert data["detail"][0]["loc"] == ["body", "title"]
     assert data["detail"][0]["msg"] == "Field required"
+
+
+def test_delete_task_success(client: TestClient, auth_header: dict):
+    """Тест на успешное удаление задачи."""
+    # Сначала создаем задачу
+    create_response = client.post(
+        "/api/v1/tasks",
+        json=task_data,
+        headers=auth_header,
+    )
+    task_id = create_response.json()["id"]
+
+    # Удаляем задачу
+    delete_response = client.delete(
+        f"/api/v1/tasks/{task_id}",
+        headers=auth_header,
+    )
+
+    assert delete_response.status_code == 204
+
+    # # Пытаемся получить удаленную задачу
+    # get_response = client.get(
+    #     f"/api/v1/tasks/{task_id}",
+    #     headers=auth_header,
+    # )
+
+    # assert get_response.status_code == 404
+    # data = get_response.json()
+    # assert data["detail"] == f"Задача с ID {task_id} не найдена"

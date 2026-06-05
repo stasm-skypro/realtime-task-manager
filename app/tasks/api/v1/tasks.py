@@ -94,4 +94,4 @@ def delete_task(
         raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
     except AccessDeniedException as e:
         raise HTTPException(status_code=403, detail=f"Доступ к задаче с ID {task_id} запрещен") from e
-    return {"deleted": response}
+    return response

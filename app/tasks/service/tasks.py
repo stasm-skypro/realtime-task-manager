@@ -85,7 +85,7 @@ class TaskService:
             raise TaskNotFoundException()
         if task.owner_id != self.current_user_id:
             raise AccessDeniedException()
-        res: bool = self.task_repository.delete_task(task_id)
+        res: bool = self.task_repository.delete_task(task)
         self.db.commit()
         return res
 

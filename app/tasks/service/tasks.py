@@ -72,7 +72,9 @@ class TaskService:
             raise TaskNotFoundException()
         if task.owner_id != self.current_user_id:
             raise AccessDeniedException()
-        return self.task_repository.update_task(task, task_data.model_dump(exclude_unset=True))
+        updated_task = self.task_repository.update_task(task, task_data.model_dump(exclude_unset=True))
+        self.db.commit()
+        return updated_task
 
     def delete_task(self, task_id) -> None:
         """

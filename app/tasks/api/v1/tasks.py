@@ -4,20 +4,48 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, WebSocket, WebSocketDisconnect
 
 from app.tasks.exceptions.tasks import AccessDeniedException, TaskIntegrityException, TaskNotFoundException
 from app.tasks.models.tasks import Task
 from app.tasks.schemas.tasks import TaskCreate, TaskReturn
 from app.tasks.service.tasks import TaskService, get_task_service
+from app.tasks.websocket import task_ws_manager
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
+
+
+def create_task_event(event: str, task: Task) -> dict:
+    """
+    Превращает SQLAlchemy-модель задачи в JSON-событие для WebSocket-клиентов.
+    """
+    return {
+        "event": event,
+        "task": TaskReturn.model_validate(task).model_dump(mode="json"),
+    }
+
+
+@router.websocket("/ws")
+async def task_updates_ws(websocket: WebSocket):
+    """
+    WebSocket-канал обновлений задач.
+
+    Клиент подключается к /api/v1/tasks/ws и получает события task_created,
+    task_updated и task_deleted.
+    """
+    await task_ws_manager.connect(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        task_ws_manager.disconnect(websocket)
 
 
 @router.post("/", summary="Создать новую задачу", response_model=TaskReturn)
 def create_task(
     task_data: TaskCreate,
     task_service: Annotated[TaskService, Depends(get_task_service)],
+    background_tasks: BackgroundTasks,
 ):
     """
     Создает новую задачу с предоставленными данными.\n
@@ -27,6 +55,7 @@ def create_task(
         task: Task = task_service.create_task(task_data)
     except TaskIntegrityException as e:
         raise HTTPException(status_code=409, detail="Задача с таким названием уже существует") from e
+    background_tasks.add_task(task_ws_manager.broadcast, create_task_event("task_created", task))
     return task
 
 
@@ -63,6 +92,7 @@ def update_task(
     task_id: int,
     task_data: TaskCreate,
     task_service: Annotated[TaskService, Depends(get_task_service)],
+    background_tasks: BackgroundTasks,
 ):
     """
     Обновляет задачу по ее ID.\n
@@ -75,6 +105,7 @@ def update_task(
         raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
     except AccessDeniedException as e:
         raise HTTPException(status_code=403, detail=f"Доступ к задаче с ID {task_id} запрещен") from e
+    background_tasks.add_task(task_ws_manager.broadcast, create_task_event("task_updated", task))
     return task
 
 
@@ -82,6 +113,7 @@ def update_task(
 def delete_task(
     task_id: int,
     task_service: Annotated[TaskService, Depends(get_task_service)],
+    background_tasks: BackgroundTasks,
 ):
     """
     Удаляет задачу по ее ID.\n
@@ -94,4 +126,5 @@ def delete_task(
         raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
     except AccessDeniedException as e:
         raise HTTPException(status_code=403, detail=f"Доступ к задаче с ID {task_id} запрещен") from e
+    background_tasks.add_task(task_ws_manager.broadcast, {"event": "task_deleted", "task_id": task_id})
     return resp

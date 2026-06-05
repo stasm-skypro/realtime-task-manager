@@ -276,7 +276,8 @@ def test_delete_task_success(client: TestClient, auth_header: dict):
         headers=auth_header,
     )
 
-    assert delete_response.status_code == 204
+    assert delete_response.status_code == 200
+    assert delete_response.content == b"null"
 
     # # Пытаемся получить удаленную задачу
     # get_response = client.get(

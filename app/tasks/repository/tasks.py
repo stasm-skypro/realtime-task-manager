@@ -45,8 +45,9 @@ class TaskRepository:
         return task
 
     def delete_task(self, task):
-        self.db.delete(task)
+        resp = self.db.delete(task)
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
+        return resp
 
 
 # Функция для получения репозитория задач с зависимостями.

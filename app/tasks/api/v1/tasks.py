@@ -89,9 +89,9 @@ def delete_task(
     -- Если пользователь не является владельцем задачи, будет выброшено исключение HTTP 403.
     """
     try:
-        response = task_service.delete_task(task_id)
+        resp = task_service.delete_task(task_id)
     except TaskNotFoundException as e:
         raise HTTPException(status_code=404, detail=f"Задача с ID {task_id} не найдена") from e
     except AccessDeniedException as e:
         raise HTTPException(status_code=403, detail=f"Доступ к задаче с ID {task_id} запрещен") from e
-    return response
+    return resp

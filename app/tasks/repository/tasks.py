@@ -44,7 +44,7 @@ class TaskRepository:
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
         return task
 
-    def delete_task(self, task):
+    def delete_task(self, task) -> None:
         resp = self.db.delete(task)
         self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
         return resp

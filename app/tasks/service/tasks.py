@@ -74,7 +74,7 @@ class TaskService:
             raise AccessDeniedException()
         return self.task_repository.update_task(task, task_data.model_dump(exclude_unset=True))
 
-    def delete_task(self, task_id):
+    def delete_task(self, task_id) -> None:
         """
         Удаляет существующую задачу по ее идентификатору.\n
         -- Если задача не найдена, будет выброшено исключение .

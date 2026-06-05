@@ -279,12 +279,62 @@ def test_delete_task_success(client: TestClient, auth_header: dict):
     assert delete_response.status_code == 200
     assert delete_response.content == b"null"
 
-    # # Пытаемся получить удаленную задачу
-    # get_response = client.get(
-    #     f"/api/v1/tasks/{task_id}",
-    #     headers=auth_header,
-    # )
+    # Пытаемся получить удаленную задачу
+    get_response = client.get(
+        f"/api/v1/tasks/{task_id}",
+        headers=auth_header,
+    )
 
-    # assert get_response.status_code == 404
-    # data = get_response.json()
-    # assert data["detail"] == f"Задача с ID {task_id} не найдена"
+    assert get_response.status_code == 404
+    data = get_response.json()
+    assert data["detail"] == f"Задача с ID {task_id} не найдена"
+
+
+def test_delete_task_not_found(client: TestClient, auth_header: dict):
+    """Тест на удаление задачи по несуществующему ID."""
+    delete_response = client.delete(
+        "/api/v1/tasks/9999",
+        headers=auth_header,
+    )
+
+    assert delete_response.status_code == 404
+    data = delete_response.json()
+    assert data["detail"] == "Задача с ID 9999 не найдена"
+
+
+def test_delete_task_forbidden(client: TestClient, auth_header: dict):
+    """Тест на удаление задачи, когда пользователь не является владельцем."""
+    # Сначала создаем задачу от имени другого пользователя
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "username": "otheruser2",
+            "password": "otherpassword2",
+            "password_confirm": "otherpassword2",
+        },
+        headers={"Authorization": "Bearer testtoken"},
+    )
+    other_user_token = client.post(
+        "/api/v1/users/login",
+        json={
+            "username": "otheruser2",
+            "password": "otherpassword2",
+        },
+    ).json()["access token"]
+
+    create_response = client.post(
+        "/api/v1/tasks",
+        json=task_data,
+        headers={"Authorization": f"Bearer {other_user_token}"},
+    )
+    task_id = create_response.json()["id"]
+
+    # Пытаемся удалить задачу от имени первого пользователя
+    delete_response = client.delete(
+        f"/api/v1/tasks/{task_id}",
+        headers=auth_header,
+    )
+
+    assert delete_response.status_code == 403
+    data = delete_response.json()
+    assert data["detail"] == f"Доступ к задаче с ID {task_id} запрещен"

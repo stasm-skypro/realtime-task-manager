@@ -148,3 +148,113 @@ def test_get_tasks_empty(client: TestClient, auth_header: dict):
     data = get_response.json()
     assert isinstance(data, list)
     assert len(data) == 0  # Убедимся, что список пустой
+
+
+def test_update_task_success(client: TestClient, auth_header: dict):
+    """Тест на успешное обновление задачи."""
+    # Сначала создаем задачу
+    create_response = client.post(
+        "/api/v1/tasks",
+        json=task_data,
+        headers=auth_header,
+    )
+    task_id = create_response.json()["id"]
+
+    # Обновляем задачу
+    updated_task_data = task_data.copy()
+    updated_task_data["title"] = "Updated Task Title"
+    update_response = client.put(
+        f"/api/v1/tasks/{task_id}",
+        json=updated_task_data,
+        headers=auth_header,
+    )
+
+    assert update_response.status_code == 200
+    data = update_response.json()
+    assert data["id"] == task_id
+    assert data["title"] == "Updated Task Title"
+    assert data["description"] == "This is a test task."
+    assert data["completed"] is False
+    assert data["priority"] == 1
+
+
+def test_update_task_not_found(client: TestClient, auth_header: dict):
+    """Тест на обновление задачи по несуществующему ID."""
+    updated_task_data = task_data.copy()
+    updated_task_data["title"] = "Updated Task Title"
+
+    update_response = client.put(
+        "/api/v1/tasks/9999",
+        json=updated_task_data,
+        headers=auth_header,
+    )
+
+    assert update_response.status_code == 404
+    data = update_response.json()
+    assert data["detail"] == "Задача с ID 9999 не найдена"
+
+
+def test_update_task_forbidden(client: TestClient, auth_header: dict):
+    """Тест на обновление задачи, когда пользователь не является владельцем."""
+    # Сначала создаем задачу от имени другого пользователя
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "username": "otheruser",
+            "password": "otherpassword",
+            "password_confirm": "otherpassword",
+        },
+        headers={"Authorization": "Bearer testtoken"},
+    )
+    other_user_token = client.post(
+        "/api/v1/users/login",
+        json={
+            "username": "otheruser",
+            "password": "otherpassword",
+        },
+    ).json()["access token"]
+
+    create_response = client.post(
+        "/api/v1/tasks",
+        json=task_data,
+        headers={"Authorization": f"Bearer {other_user_token}"},
+    )
+    task_id = create_response.json()["id"]
+
+    # Пытаемся обновить задачу от имени первого пользователя
+    updated_task_data = task_data.copy()
+    updated_task_data["title"] = "Updated Task Title"
+    update_response = client.put(
+        f"/api/v1/tasks/{task_id}",
+        json=updated_task_data,
+        headers=auth_header,
+    )
+
+    assert update_response.status_code == 403
+    data = update_response.json()
+    assert data["detail"] == f"Доступ к задаче с ID {task_id} запрещен"
+
+
+def test_update_task_invalid_data(client: TestClient, auth_header: dict):
+    """Тест на обновление задачи с невалидными данными."""
+    # Сначала создаем задачу
+    create_response = client.post(
+        "/api/v1/tasks",
+        json=task_data,
+        headers=auth_header,
+    )
+    task_id = create_response.json()["id"]
+
+    # Пытаемся обновить задачу с невалидными данными (например, без title)
+    invalid_task_data = task_data.copy()
+    del invalid_task_data["title"]
+    update_response = client.put(
+        f"/api/v1/tasks/{task_id}",
+        json=invalid_task_data,
+        headers=auth_header,
+    )
+
+    assert update_response.status_code == 422
+    data = update_response.json()
+    assert data["detail"][0]["loc"] == ["body", "title"]
+    assert data["detail"][0]["msg"] == "Field required"

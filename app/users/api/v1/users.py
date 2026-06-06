@@ -75,7 +75,7 @@ def get_user(
     return user
 
 
-@router.get("/", response_model=list[UserReturn])
+@router.get("/", summary="Получить список пользователей", response_model=list[UserReturn])
 def get_users(
     user_service: Annotated[UserService, Depends(get_user_service)],
 ):
@@ -87,7 +87,7 @@ def get_users(
     return users
 
 
-@router.delete("/{user_id}")
+@router.delete("/{user_id}", summary="Удалить пользователя по ID")
 def delete_user(
     user_id: int,
     user_service: Annotated[UserService, Depends(get_user_service)],

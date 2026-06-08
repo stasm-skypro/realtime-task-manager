@@ -10,7 +10,7 @@ from app.tasks.exceptions.tasks import AccessDeniedException, TaskIntegrityExcep
 from app.tasks.models.tasks import Task
 from app.tasks.schemas.tasks import TaskCreate, TaskReturn
 from app.tasks.service.tasks import TaskService, get_task_service
-from app.tasks.websocket import task_ws_manager
+from app.tasks.websocket.websocket import task_ws_manager
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 

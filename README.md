@@ -5,40 +5,32 @@
 ```json
 project/
 ├── app/
-│   ├── api/
-│   │   ├── endpoints/
-│   │   │   ├── tasks.py
-│   │   │   └── users.py
-│   │   └── schemas/
-│   │       ├── task.py
-│   │       └── user.py
-│   │
-│   ├── services/
-│   │   ├── __init__.py
-│   │   ├── tasks.py
-│   │   └── users.py
-│   │
-│   ├── repositories/
-│   │   ├── __init__.py
-│   │   ├── tasks.py
-│   │   └── users.py
-│   │
 │   ├── db/
-│   │   ├── database.py
-│   │   ├── models.py
-│   │   └── session.py
-│   │
+│   │   └── database.py
 │   ├── core/
 │   │   ├── config.py
 │   │   └── security.py
-│   │
+│   ├── tasks/
+│   │   ├── api/
+│   │   ├── service/
+│   │   ├── repository/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── exceptions/
+│   │   └── websocket/
+│   ├── users/
+│   │   ├── api/
+│   │   ├── service/
+│   │   ├── repository/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   └── exceptions/
 │   └── __init__.py
 │
 ├── tests/
-│   ├── repositories/
-│   ├── services/
-│   ├── api/
-│   └── ...
+│   ├── conftest
+│   ├── models/
+│   └── api/
 │
 ├── .env
 ├── .gitignore

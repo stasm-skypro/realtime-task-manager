@@ -1,3 +1,7 @@
+"""
+Модуль для тестирования pydantic-схем задач.
+"""
+
 from datetime import datetime
 
 import pytest

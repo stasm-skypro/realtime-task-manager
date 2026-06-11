@@ -1,3 +1,7 @@
+"""
+Модуль с эндпоинтами для работы с пользователями.
+"""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException

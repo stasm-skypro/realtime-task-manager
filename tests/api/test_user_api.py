@@ -1,3 +1,7 @@
+"""
+Модуль для тестирования API пользователей.
+"""
+
 from fastapi.testclient import TestClient
 
 

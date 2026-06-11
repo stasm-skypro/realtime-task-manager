@@ -1,3 +1,7 @@
+"""
+Модуль для тестирования API задач.
+"""
+
 import pytest
 from fastapi.testclient import TestClient
 

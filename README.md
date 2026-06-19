@@ -10,6 +10,8 @@ project/
 │   ├── core/
 │   │   ├── config.py
 │   │   └── security.py
+│   ├── common/
+│   │   └── repository.py
 │   ├── tasks/
 │   │   ├── api/
 │   │   ├── service/

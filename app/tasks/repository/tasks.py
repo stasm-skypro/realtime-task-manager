@@ -6,48 +6,21 @@
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.common.repository import BaseRepository
 from app.db.database import get_db_session
 from app.tasks.models.tasks import Task
 
 
-class TaskRepository:
+class TaskRepository(BaseRepository):
     """
     Репозиторий для работы с задачами. Содержит методы для получения, создания,
     обновления и удаления задач из базы данных.
     """
 
-    def __init__(self, db: Session):
-        self.db = db
-
-    def create_task(self, task_data) -> Task:
-        new_task = Task(**task_data)
-        self.db.add(new_task)
-        self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
-        return new_task
-
-    def get_task(self, task_id) -> Task | None:
-        stmt = select(Task).where(Task.id == task_id)
-        task: Task | None = self.db.scalar(stmt)
-        return task
-
-    def get_tasks_list(self) -> list[Task]:
-        stmt = select(Task)
-        tasks: list[Task] = list(self.db.scalars(stmt).all())
-        return tasks
-
-    def update_task(self, task, task_data) -> Task:
-        for key, value in task_data.items():
-            setattr(task, key, value)
-        self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
-        return task
-
-    def delete_task(self, task) -> None:
-        resp = self.db.delete(task)
-        self.db.flush()  # commit будет выполнен в сервисе, чтобы можно было откатить транзакцию при ошибке
-        return resp
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Task)
 
 
 # Функция для получения репозитория задач с зависимостями.

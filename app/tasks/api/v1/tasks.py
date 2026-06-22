@@ -6,13 +6,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, WebSocket, WebSocketDisconnect
 
+from app.common.websocket import ModelConnectionManager
 from app.tasks.exceptions.tasks import AccessDeniedException, TaskIntegrityException, TaskNotFoundException
 from app.tasks.models.tasks import Task
 from app.tasks.schemas.tasks import TaskCreate, TaskReturn
 from app.tasks.service.tasks import TaskService, get_task_service
-from app.tasks.websocket.websocket import task_ws_manager
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
+task_ws_manager = ModelConnectionManager()
 
 
 def create_task_event(event: str, task: Task) -> dict:

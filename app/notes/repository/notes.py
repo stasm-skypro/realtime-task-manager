@@ -24,7 +24,7 @@ class NoteRepository(BaseRepository):
 
 
 # Функция для получения репозитория задач с зависимостями.
-def get_task_repository(db: Annotated[Session, Depends(get_db_session)]) -> NoteRepository:
+def get_note_repository(db: Annotated[Session, Depends(get_db_session)]) -> NoteRepository:
     """
     Возвращает репозиторий для работы с заметками для работы с базой данных.
     """

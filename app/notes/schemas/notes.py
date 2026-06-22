@@ -25,7 +25,7 @@ class NoteCreate(NoteBase):
     Модель для создания новой заметки.
     """
 
-    assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
+    rate: int | None = Field(None, description="Оценка заметки от 1 до 5", ge=0, le=5)
 
 
 class NoteUpdate(NoteBase):
@@ -33,7 +33,7 @@ class NoteUpdate(NoteBase):
     Модель для обновления существующей заметки.
     """
 
-    assigned_to_id: int | None = Field(None, description="ID пользователя, которому назначена задача")
+    rate: int | None = Field(None, description="Оценка заметки от 1 до 5", ge=0, le=5)
 
 
 class NoteReturn(NoteBase):
@@ -47,3 +47,4 @@ class NoteReturn(NoteBase):
     owner_id: int = Field(..., description="ID пользователя, который создал задачу")
     created_at: datetime = Field(..., description="Дата и время создания задачи в формате ISO 8601")
     updated_at: datetime = Field(..., description="Дата и время последнего обновления задачи в формате ISO 8601")
+    rate: int | None = Field(None, description="Оценка заметки от 1 до 5", ge=0, le=5)

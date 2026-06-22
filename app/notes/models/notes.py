@@ -23,6 +23,7 @@ class Note(Base):
     owner_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now())
     updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(), onupdate=lambda: datetime.now())
+    rate: Mapped[int] = mapped_column(default=0, nullable=True)
 
     def __repr__(self) -> str:
         return f"<Note {self.id} {self.title}>"

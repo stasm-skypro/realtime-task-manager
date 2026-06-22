@@ -4,7 +4,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundNotes, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, WebSocket, WebSocketDisconnect
 
 from app.common.websocket import ModelConnectionManager
 from app.notes.exceptions.notes import AccessDeniedException, NoteIntegrityException, NoteNotFoundException
@@ -12,7 +12,7 @@ from app.notes.models.notes import Note
 from app.notes.schemas.notes import NoteCreate, NoteReturn
 from app.notes.service.notes import NoteService, get_note_service
 
-router = APIRouter(prefix="/tasks", tags=["tasks"])
+router = APIRouter(prefix="/notes", tags=["notes"])
 note_ws_manager = ModelConnectionManager()
 
 
@@ -29,7 +29,7 @@ def create_note_event(event: str, note: Note) -> dict:
 @router.websocket("/ws")
 async def note_updates_ws(websocket: WebSocket):
     """
-    WebSocket-канал обновлений задач.
+    WebSocket-канал обновлений заметок.
 
     Клиент подключается к /api/v1/notes/ws и получает события note_created,
     note_updated и note_deleted.
@@ -46,21 +46,21 @@ async def note_updates_ws(websocket: WebSocket):
 def create_task(
     note_data: NoteCreate,
     note_service: Annotated[NoteService, Depends(get_note_service)],
-    background_notes: BackgroundNotes,
+    background_tasks: BackgroundTasks,
 ):
     """
     Создает новую заметку с предоставленными данными.\n
-    -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
+    -- Если заметка с таким названием уже существует, будет выброшено исключение HTTP 409.
     """
     try:
         note: Note = note_service.create_note(note_data)
     except NoteIntegrityException as e:
         raise HTTPException(status_code=409, detail="Заметка с таким названием уже существует") from e
-    background_notes.add_note(note_ws_manager.broadcast, create_note_event("note_created", note))
+    background_tasks.add_task(note_ws_manager.broadcast, create_note_event("note_created", note))
     return note
 
 
-@router.get("/{task_id}", summary="Получить заметку по ID", response_model=NoteReturn)
+@router.get("/{note_id}", summary="Получить заметку по ID", response_model=NoteReturn)
 def get_note(
     note_id: int,
     note_service: Annotated[NoteService, Depends(get_note_service)],
@@ -93,7 +93,7 @@ def update_task(
     note_id: int,
     note_data: NoteCreate,
     note_service: Annotated[NoteService, Depends(get_note_service)],
-    background_notes: BackgroundNotes,
+    background_tasks: BackgroundTasks,
 ):
     """
     Обновляет заметку по ее ID.\n
@@ -106,7 +106,7 @@ def update_task(
         raise HTTPException(status_code=404, detail=f"Заметка с ID {note_id} не найдена") from e
     except AccessDeniedException as e:
         raise HTTPException(status_code=403, detail=f"Доступ к заметке с ID {note_id} запрещен") from e
-    background_notes.add_note(note_ws_manager.broadcast, create_note_event("note_updated", note))
+    background_tasks.add_task(note_ws_manager.broadcast, create_note_event("note_updated", note))
     return note
 
 
@@ -114,7 +114,7 @@ def update_task(
 def delete_note(
     note_id: int,
     note_service: Annotated[NoteService, Depends(get_note_service)],
-    background_notes: BackgroundNotes,
+    background_tasks: BackgroundTasks,
 ):
     """
     Удаляет заметку по ее ID.\n
@@ -127,5 +127,5 @@ def delete_note(
         raise HTTPException(status_code=404, detail=f"Задача с ID {note_id} не найдена") from e
     except AccessDeniedException as e:
         raise HTTPException(status_code=403, detail=f"Доступ к заметке с ID {note_id} запрещен") from e
-    background_notes.add_note(note_ws_manager.broadcast, {"event": "note_deleted", "note_id": note_id})
+    background_tasks.add_task(note_ws_manager.broadcast, {"event": "note_deleted", "note_id": note_id})
     return resp

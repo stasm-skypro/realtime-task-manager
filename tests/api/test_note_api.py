@@ -1,17 +1,14 @@
 """
-Модуль для тестирования API задач.
+Модуль для тестирования API заметок.
 """
 
 import pytest
 from fastapi.testclient import TestClient
 
-task_data = {
-    "title": "Test Task",
-    "description": "This is a test task.",
-    "completed": False,
-    "assigned_to_id": 0,
-    "deadline": "2026-12-31",
-    "priority": 1,
+note_data = {
+    "title": "Test Note",
+    "content": "This is a test note.",
+    "rate": 5,
 }
 
 
@@ -44,17 +41,16 @@ def auth_header(client: TestClient):
 def test_create_task_success(client: TestClient, auth_header: dict):
     """Тест на успешное создание задачи."""
     response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers=auth_header,
     )
 
     assert response.status_code == 200
     data = response.json()
-    assert data["title"] == "Test Task"
-    assert data["description"] == "This is a test task."
-    assert data["completed"] is False
-    assert data["priority"] == 1
+    assert data["title"] == "Test Note"
+    assert data["content"] == "This is a test note."
+    assert data["rate"] == 5
     assert "id" in data
 
 

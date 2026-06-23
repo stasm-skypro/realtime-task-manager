@@ -41,3 +41,9 @@ indent-style = "space"
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
 combine-as-imports = true
+
+[tool.coverage.run]
+omit = [
+    "*/__init__.py",
+    "*/tests/*",
+]

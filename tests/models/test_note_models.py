@@ -3,9 +3,10 @@
 """
 
 import pytest
+from sqlalchemy.orm.session import Session
 
 
-def test_note_create_success(test_db):
+def test_note_create_success(test_db: Session):
     """Тест для создания заметки."""
     from app.notes.models.notes import Note
     from app.notes.schemas.notes import NoteCreate
@@ -31,7 +32,7 @@ def test_note_create_success(test_db):
     assert note.rate == 5
 
 
-def test_note_create_invalid_title(test_db):
+def test_note_create_invalid_title():
     """Тест для создания заметки с недопустимым названием."""
     from pydantic import ValidationError
 
@@ -63,7 +64,7 @@ def test_note_valid_rate(rate: int):
 
 
 @pytest.mark.parametrize("rate", [-1, 6, 10, 100])
-def test_note_create_invalid_rate(test_db, rate: int):
+def test_note_create_invalid_rate(rate: int):
     """Тест для создания заметки с недопустимым рейтингом."""
     from pydantic import ValidationError
 

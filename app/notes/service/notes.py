@@ -79,9 +79,9 @@ class NoteService:
 
     def delete_note(self, note_id: int) -> None:
         """
-        Удаляет существующую задачу по ее идентификатору.\n
+        Удаляет существующую заметку по ее идентификатору.\n
         -- Если заметка не найдена, будет выброшено исключение .
-        -- Если пользователь не является владельцем задачи, будет выброшено исключение AccessDeniedException.
+        -- Если пользователь не является владельцем заметки, будет выброшено исключение AccessDeniedException.
         """
         note: Note | None = self.note_repository.get_one_by_id(note_id)
         if note is None:
@@ -92,7 +92,7 @@ class NoteService:
         self.db.commit()
 
 
-# Функция для получения сервиса задач с зависимостями.
+# Функция для получения сервиса заметок с зависимостями.
 def get_note_service(
     db: Annotated[Session, Depends(get_db_session)],
     note_repository: Annotated[NoteRepository, Depends(get_note_repository)],

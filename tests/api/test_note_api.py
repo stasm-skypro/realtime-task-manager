@@ -38,8 +38,8 @@ def auth_header(client: TestClient):
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_create_task_success(client: TestClient, auth_header: dict):
-    """Тест на успешное создание задачи."""
+def test_create_note_success(client: TestClient, auth_header: dict):
+    """Тест на успешное создание за заметки."""
     response = client.post(
         "/api/v1/notes",
         json=note_data,
@@ -54,30 +54,30 @@ def test_create_task_success(client: TestClient, auth_header: dict):
     assert "id" in data
 
 
-def test_create_task_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при создании задачи."""
-    with client.websocket_connect("/api/v1/tasks/ws") as websocket:
+def test_create_note_sends_websocket_event(client: TestClient, auth_header: dict):
+    """Тест на отправку WebSocket-события при создании заметки."""
+    with client.websocket_connect("/api/v1/notes/ws") as websocket:
         response = client.post(
-            "/api/v1/tasks",
-            json=task_data,
+            "/api/v1/notes",
+            json=note_data,
             headers=auth_header,
         )
 
         assert response.status_code == 200
         message = websocket.receive_json()
-        assert message["event"] == "task_created"
-        assert message["task"]["id"] == response.json()["id"]
-        assert message["task"]["title"] == "Test Task"
+        assert message["event"] == "note_created"
+        assert message["note"]["id"] == response.json()["id"]
+        assert message["note"]["title"] == "Test Note"
 
 
-def test_create_task_missing_title(client: TestClient, auth_header: dict):
-    """Тест на создание задачи без обязательного поля title."""
-    invalid_task_data = task_data.copy()
-    del invalid_task_data["title"]
+def test_create_note_missing_title(client: TestClient, auth_header: dict):
+    """Тест на создание заметки без обязательного поля title."""
+    invalid_note_data = note_data.copy()
+    del invalid_note_data["title"]
 
     response = client.post(
-        "/api/v1/tasks",
-        json=invalid_task_data,
+        "/api/v1/notes",
+        json=invalid_note_data,
         headers=auth_header,
     )
 
@@ -87,76 +87,72 @@ def test_create_task_missing_title(client: TestClient, auth_header: dict):
     assert data["detail"][0]["msg"] == "Field required"
 
 
-def test_get_task_success(client: TestClient, auth_header: dict):
-    """Тест на успешное получение задачи."""
-    # Сначала создаем задачу
+def test_get_note_success(client: TestClient, auth_header: dict):
+    """Тест на успешное получение заметки."""
+    # Сначала создаем заметку
     create_response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers=auth_header,
     )
-    task_id = create_response.json()["id"]
+    note_id = create_response.json()["id"]
 
-    # Получаем задачу по ID
+    # Получаем заметку по ID
     get_response = client.get(
-        f"/api/v1/tasks/{task_id}",
+        f"/api/v1/notes/{note_id}",
         headers=auth_header,
     )
 
     assert get_response.status_code == 200
     data = get_response.json()
-    assert data["id"] == task_id
-    assert data["title"] == "Test Task"
-    assert data["description"] == "This is a test task."
-    assert data["completed"] is False
-    assert data["priority"] == 1
+    assert data["id"] == note_id
+    assert data["title"] == "Test Note"
+    assert data["content"] == "This is a test note."
+    assert data["rate"] == 5
 
 
-def test_get_task_not_found(client: TestClient, auth_header: dict):
-    """Тест на получение задачи по несуществующему ID."""
+def test_get_note_not_found(client: TestClient, auth_header: dict):
+    """Тест на получение заметки по несуществующему ID."""
     get_response = client.get(
-        "/api/v1/tasks/9999",
+        "/api/v1/notes/9999",
         headers=auth_header,
     )
 
     assert get_response.status_code == 404
     data = get_response.json()
-    assert data["detail"] == "Задача с ID 9999 не найдена"
+    assert data["detail"] == "Заметка с ID 9999 не найдена"
 
 
-def test_get_tasks_success(client: TestClient, auth_header: dict):
-    """Тест на успешное получение списка задач."""
-    # Сначала создаем несколько задач
+def test_get_notes_success(client: TestClient, auth_header: dict):
+    """Тест на успешное получение списка заметок."""
+    # Сначала создаем несколько заметок
     for i in range(3):
         client.post(
-            "/api/v1/tasks",
+            "/api/v1/notes",
             json={
-                "title": f"Test Task {i}",
-                "description": f"This is test task {i}.",
-                "completed": False,
-                "assigned_to_id": 1,
-                "deadline": "2026-12-31",
-                "priority": i,
+                "title": f"Test Note {i}",
+                "content": f"This is test note {i}.",
+                "rate": i + 1,
             },
             headers=auth_header,
         )
 
-    # Получаем список задач
+    # Получаем список заметок
     get_response = client.get(
-        "/api/v1/tasks",
+        "/api/v1/notes",
         headers=auth_header,
     )
 
     assert get_response.status_code == 200
     data = get_response.json()
-    assert len(data) >= 3  # Убедимся, что в списке есть хотя бы 3 задачи
+    assert len(data) >= 3  # Убедимся, что в списке есть хотя бы 3 заметки
 
 
-def test_get_tasks_empty(client: TestClient, auth_header: dict):
-    """Тест на получение списка задач, когда задач нет."""
-    # Получаем список задач
+def test_get_notes_empty(client: TestClient, auth_header: dict):
+    """Тест на получение списка заметок, когда заметок нет."""
+    # Получаем список заметок
     get_response = client.get(
-        "/api/v1/tasks",
+        "/api/v1/notes",
         headers=auth_header,
     )
 
@@ -166,79 +162,78 @@ def test_get_tasks_empty(client: TestClient, auth_header: dict):
     assert len(data) == 0  # Убедимся, что список пустой
 
 
-def test_update_task_success(client: TestClient, auth_header: dict):
-    """Тест на успешное обновление задачи."""
-    # Сначала создаем задачу
+def test_update_note_success(client: TestClient, auth_header: dict):
+    """Тест на успешное обновление заметки."""
+    # Сначала создаем заметку
     create_response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers=auth_header,
     )
-    task_id = create_response.json()["id"]
+    note_id = create_response.json()["id"]
 
-    # Обновляем задачу
-    updated_task_data = task_data.copy()
-    updated_task_data["title"] = "Updated Task Title"
+    # Обновляем заметку
+    updated_note_data = note_data.copy()
+    updated_note_data["title"] = "Updated Note Title"
     update_response = client.put(
-        f"/api/v1/tasks/{task_id}",
-        json=updated_task_data,
+        f"/api/v1/notes/{note_id}",
+        json=updated_note_data,
         headers=auth_header,
     )
 
     assert update_response.status_code == 200
     data = update_response.json()
-    assert data["id"] == task_id
-    assert data["title"] == "Updated Task Title"
-    assert data["description"] == "This is a test task."
-    assert data["completed"] is False
-    assert data["priority"] == 1
+    assert data["id"] == note_id
+    assert data["title"] == "Updated Note Title"
+    assert data["content"] == "This is a test note."
+    assert data["rate"] == 5
 
 
-def test_update_task_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при обновлении задачи."""
+def test_update_note_sends_websocket_event(client: TestClient, auth_header: dict):
+    """Тест на отправку WebSocket-события при обновлении заметки."""
     create_response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers=auth_header,
     )
-    task_id = create_response.json()["id"]
+    note_id = create_response.json()["id"]
 
-    updated_task_data = task_data.copy()
-    updated_task_data["completed"] = True
+    updated_note_data = note_data.copy()
+    updated_note_data["rate"] = 4
 
-    with client.websocket_connect("/api/v1/tasks/ws") as websocket:
+    with client.websocket_connect("/api/v1/notes/ws") as websocket:
         response = client.put(
-            f"/api/v1/tasks/{task_id}",
-            json=updated_task_data,
+            f"/api/v1/notes/{note_id}",
+            json=updated_note_data,
             headers=auth_header,
         )
 
         assert response.status_code == 200
         message = websocket.receive_json()
-        assert message["event"] == "task_updated"
-        assert message["task"]["id"] == task_id
-        assert message["task"]["completed"] is True
+        assert message["event"] == "note_updated"
+        assert message["note"]["id"] == note_id
+        assert message["note"]["rate"] == 4
 
 
-def test_update_task_not_found(client: TestClient, auth_header: dict):
-    """Тест на обновление задачи по несуществующему ID."""
-    updated_task_data = task_data.copy()
-    updated_task_data["title"] = "Updated Task Title"
+def test_update_note_not_found(client: TestClient, auth_header: dict):
+    """Тест на обновление заметки по несуществующему ID."""
+    updated_note_data = note_data.copy()
+    updated_note_data["title"] = "Updated Note Title"
 
     update_response = client.put(
-        "/api/v1/tasks/9999",
-        json=updated_task_data,
+        "/api/v1/notes/9999",
+        json=updated_note_data,
         headers=auth_header,
     )
 
     assert update_response.status_code == 404
     data = update_response.json()
-    assert data["detail"] == "Задача с ID 9999 не найдена"
+    assert data["detail"] == "Заметка с ID 9999 не найдена"
 
 
-def test_update_task_forbidden(client: TestClient, auth_header: dict):
-    """Тест на обновление задачи, когда пользователь не является владельцем."""
-    # Сначала создаем задачу от имени другого пользователя
+def test_update_note_forbidden(client: TestClient, auth_header: dict):
+    """Тест на обновление заметки, когда пользователь не является владельцем."""
+    # Сначала создаем заметку от имени другого пользователя
     client.post(
         "/api/v1/users/register",
         json={
@@ -257,42 +252,42 @@ def test_update_task_forbidden(client: TestClient, auth_header: dict):
     ).json()["access token"]
 
     create_response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers={"Authorization": f"Bearer {other_user_token}"},
     )
-    task_id = create_response.json()["id"]
+    note_id = create_response.json()["id"]
 
-    # Пытаемся обновить задачу от имени первого пользователя
-    updated_task_data = task_data.copy()
-    updated_task_data["title"] = "Updated Task Title"
+    # Пытаемся обновить заметку от имени первого пользователя
+    updated_note_data = note_data.copy()
+    updated_note_data["title"] = "Updated Note Title"
     update_response = client.put(
-        f"/api/v1/tasks/{task_id}",
-        json=updated_task_data,
+        f"/api/v1/notes/{note_id}",
+        json=updated_note_data,
         headers=auth_header,
     )
 
     assert update_response.status_code == 403
     data = update_response.json()
-    assert data["detail"] == f"Доступ к задаче с ID {task_id} запрещен"
+    assert data["detail"] == f"Доступ к заметке с ID {note_id} запрещен"
 
 
-def test_update_task_invalid_data(client: TestClient, auth_header: dict):
-    """Тест на обновление задачи с невалидными данными."""
-    # Сначала создаем задачу
+def test_update_note_invalid_data(client: TestClient, auth_header: dict):
+    """Тест на обновление заметки с невалидными данными."""
+    # Сначала создаем заметку
     create_response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers=auth_header,
     )
-    task_id = create_response.json()["id"]
+    note_id = create_response.json()["id"]
 
-    # Пытаемся обновить задачу с невалидными данными (например, без title)
-    invalid_task_data = task_data.copy()
-    del invalid_task_data["title"]
+    # Пытаемся обновить заметку с невалидными данными (например, без title)
+    invalid_note_data = note_data.copy()
+    del invalid_note_data["title"]
     update_response = client.put(
-        f"/api/v1/tasks/{task_id}",
-        json=invalid_task_data,
+        f"/api/v1/notes/{note_id}",
+        json=invalid_note_data,
         headers=auth_header,
     )
 
@@ -302,71 +297,71 @@ def test_update_task_invalid_data(client: TestClient, auth_header: dict):
     assert data["detail"][0]["msg"] == "Field required"
 
 
-def test_delete_task_success(client: TestClient, auth_header: dict):
-    """Тест на успешное удаление задачи."""
-    # Сначала создаем задачу
+def test_delete_note_success(client: TestClient, auth_header: dict):
+    """Тест на успешное удаление заметки."""
+    # Сначала создаем заметку
     create_response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers=auth_header,
     )
-    task_id = create_response.json()["id"]
+    note_id = create_response.json()["id"]
 
-    # Удаляем задачу
+    # Удаляем заметку
     delete_response = client.delete(
-        f"/api/v1/tasks/{task_id}",
+        f"/api/v1/notes/{note_id}",
         headers=auth_header,
     )
 
     assert delete_response.status_code == 200
     assert delete_response.content == b"null"
 
-    # Пытаемся получить удаленную задачу
+    # Пытаемся получить удаленную заметку
     get_response = client.get(
-        f"/api/v1/tasks/{task_id}",
+        f"/api/v1/notes/{note_id}",
         headers=auth_header,
     )
 
     assert get_response.status_code == 404
     data = get_response.json()
-    assert data["detail"] == f"Задача с ID {task_id} не найдена"
+    assert data["detail"] == f"Заметка с ID {note_id} не найдена"
 
 
-def test_delete_task_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при удалении задачи."""
+def test_delete_note_sends_websocket_event(client: TestClient, auth_header: dict):
+    """Тест на отправку WebSocket-события при удалении заметки."""
     create_response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers=auth_header,
     )
-    task_id = create_response.json()["id"]
+    note_id = create_response.json()["id"]
 
-    with client.websocket_connect("/api/v1/tasks/ws") as websocket:
+    with client.websocket_connect("/api/v1/notes/ws") as websocket:
         response = client.delete(
-            f"/api/v1/tasks/{task_id}",
+            f"/api/v1/notes/{note_id}",
             headers=auth_header,
         )
 
         assert response.status_code == 200
         message = websocket.receive_json()
-        assert message == {"event": "task_deleted", "task_id": task_id}
+        assert message == {"event": "note_deleted", "note_id": note_id}
 
 
-def test_delete_task_not_found(client: TestClient, auth_header: dict):
-    """Тест на удаление задачи по несуществующему ID."""
+def test_delete_note_not_found(client: TestClient, auth_header: dict):
+    """Тест на удаление заметки по несуществующему ID."""
     delete_response = client.delete(
-        "/api/v1/tasks/9999",
+        "/api/v1/notes/9999",
         headers=auth_header,
     )
 
     assert delete_response.status_code == 404
     data = delete_response.json()
-    assert data["detail"] == "Задача с ID 9999 не найдена"
+    assert data["detail"] == "Заметка с ID 9999 не найдена"
 
 
-def test_delete_task_forbidden(client: TestClient, auth_header: dict):
-    """Тест на удаление задачи, когда пользователь не является владельцем."""
-    # Сначала создаем задачу от имени другого пользователя
+def test_delete_note_forbidden(client: TestClient, auth_header: dict):
+    """Тест на удаление заметки, когда пользователь не является владельцем."""
+    # Сначала создаем заметку от имени другого пользователя
     client.post(
         "/api/v1/users/register",
         json={
@@ -385,18 +380,18 @@ def test_delete_task_forbidden(client: TestClient, auth_header: dict):
     ).json()["access token"]
 
     create_response = client.post(
-        "/api/v1/tasks",
-        json=task_data,
+        "/api/v1/notes",
+        json=note_data,
         headers={"Authorization": f"Bearer {other_user_token}"},
     )
-    task_id = create_response.json()["id"]
+    note_id = create_response.json()["id"]
 
-    # Пытаемся удалить задачу от имени первого пользователя
+    # Пытаемся удалить заметку от имени первого пользователя
     delete_response = client.delete(
-        f"/api/v1/tasks/{task_id}",
+        f"/api/v1/notes/{note_id}",
         headers=auth_header,
     )
 
     assert delete_response.status_code == 403
     data = delete_response.json()
-    assert data["detail"] == f"Доступ к задаче с ID {task_id} запрещен"
+    assert data["detail"] == f"Доступ к заметке с ID {note_id} запрещен"

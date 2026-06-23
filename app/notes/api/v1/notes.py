@@ -124,7 +124,7 @@ def delete_note(
     try:
         resp = note_service.delete_note(note_id)
     except NoteNotFoundException as e:
-        raise HTTPException(status_code=404, detail=f"Задача с ID {note_id} не найдена") from e
+        raise HTTPException(status_code=404, detail=f"Заметка с ID {note_id} не найдена") from e
     except AccessDeniedException as e:
         raise HTTPException(status_code=403, detail=f"Доступ к заметке с ID {note_id} запрещен") from e
     background_tasks.add_task(note_ws_manager.broadcast, {"event": "note_deleted", "note_id": note_id})

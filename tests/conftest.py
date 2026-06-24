@@ -1,3 +1,7 @@
+"""
+Модуль вспомогогательных функций для работы с тестовой БД.
+"""
+
 from collections.abc import Generator
 
 import pytest

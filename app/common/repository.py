@@ -28,7 +28,7 @@ class BaseRepository[ModelType]:
         return obj
 
     def get_one_by_id(self, obj_id: int) -> ModelType | None:
-        # Можно испоьзовать встроенный в sqlalchemy метод get.
+        # Можно использовать встроенный в sqlalchemy метод get.
         # obj = self.db.get(self.model, obj_id)
         stmt = select(self.model).where(self.model.id == obj_id)
         obj: ModelType | None = self.db.scalar(stmt)

@@ -16,7 +16,7 @@ class NoteBase(BaseModel):
     Базовая модель заметки, содержащая общие поля.
     """
 
-    title: str = Field(..., description="Название задачи", max_length=30, pattern=CHARACTER_PATTERN)
+    title: str = Field(..., description="Название задачи", min_length=1, max_length=30, pattern=CHARACTER_PATTERN)
     content: str | None = Field(None, description="Описание задачи")
 
 

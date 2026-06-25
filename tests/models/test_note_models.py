@@ -6,14 +6,17 @@ import pytest
 from sqlalchemy.orm.session import Session
 
 
-def test_note_create_success(test_db: Session):
+@pytest.mark.parametrize(
+    "title", ["Test Note", "test note", "Test   Note", "Note 1", "note1", "tEst noTe", "A", "Заметка"]
+)
+def test_note_create_success(test_db: Session, title: str) -> None:
     """Тест для создания заметки."""
     from app.notes.models.notes import Note
     from app.notes.schemas.notes import NoteCreate
 
     # Создаем тестовую задачу
     note_data = NoteCreate(
-        title="Test Note",
+        title=title,
         content="This is a test note.",
         rate=5,
     )
@@ -27,12 +30,31 @@ def test_note_create_success(test_db: Session):
     # Проверяем, что задача была создана
     assert note.id is not None
     assert note.owner_id is not None
-    assert note.title == "Test Note"
+    assert note.title == title
     assert note.content == "This is a test note."
     assert note.rate == 5
 
 
-def test_note_create_invalid_title():
+@pytest.mark.parametrize(
+    "title",
+    [
+        "!ote",
+        "#ote",
+        "not!",
+        "not#",
+        "no!e",
+        "no#e",
+        "@ote",
+        "n$te",
+        "n%te",
+        "^note",
+        "not&",
+        "n*te",
+        "no(e)",
+        "no-te",
+    ],
+)
+def test_note_create_invalid_title(title: str) -> None:
     """Тест для создания заметки с недопустимым названием."""
     from pydantic import ValidationError
 
@@ -41,12 +63,29 @@ def test_note_create_invalid_title():
     # Пытаемся создать задачу с недопустимым названием
     with pytest.raises(ValidationError) as exc_info:
         NoteCreate(
-            title="Invalid Title#!",
+            title=title,
             content="This task has an invalid title.",
             rate=1,
         )
 
     assert "String should match pattern" in str(exc_info.value)
+
+
+def test_note_create_zero_title() -> None:
+    """Тест для создания заметки с пустым наименованием."""
+    from pydantic import ValidationError
+
+    from app.notes.schemas.notes import NoteCreate
+
+    # Пытаемся создать задачу с недопустимым названием
+    with pytest.raises(ValidationError) as exc_info:
+        NoteCreate(
+            title="",
+            content="String should have at least 1 character",
+            rate=1,
+        )
+
+    assert "String should have at least 1 character" in str(exc_info.value)
 
 
 @pytest.mark.parametrize("rate", [0, 1, 2, 3, 4, 5])

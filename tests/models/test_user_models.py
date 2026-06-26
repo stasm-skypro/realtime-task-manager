@@ -63,12 +63,12 @@ def test_username_pattern_mismatch() -> None:
 
 
 def test_username_min_length_mismatch():
-    """Проверяет, что длинна имени пользователя не меньше, чем 1 символ."""
+    """Проверяет, что длина имени пользователя не меньше, чем 1 символ."""
     from pydantic import ValidationError
 
     from app.users.schemas.users import UserCreate
 
-    invalid_username = ""  # Длина имени польователя менее 1 символа
+    invalid_username = ""  # Длина имени пользователя менее 1 символа
 
     user_data = {
         "username": invalid_username,
@@ -83,7 +83,7 @@ def test_username_min_length_mismatch():
 
 
 def test_username_max_length_mismatch():
-    """Проверяет, что длинна имени пользователя не больше, чем 30 символов."""
+    """Проверяет, что длина имени пользователя не больше, чем 30 символов."""
     from pydantic import ValidationError
 
     from app.users.schemas.users import UserCreate
@@ -103,17 +103,17 @@ def test_username_max_length_mismatch():
 
 
 def test_password_min_length_mismatch():
-    """Проверяет, что длинна пароля не меньше, чем 4 символа."""
+    """Проверяет, что длина пароля не меньше, чем 4 символа."""
     from pydantic import ValidationError
 
     from app.users.schemas.users import UserCreate
 
-    ivnalid_pass = "pas"  # Длина пароля менее 4 символов
+    invalid_pass = "pas"  # Длина пароля менее 4 символов
 
     user_data = {
         "username": "valid_username",
-        "password": ivnalid_pass,
-        "password_confirm": ivnalid_pass,
+        "password": invalid_pass,
+        "password_confirm": invalid_pass,
     }
 
     with pytest.raises(ValidationError) as exc_info:
@@ -123,7 +123,7 @@ def test_password_min_length_mismatch():
 
 
 def test_password_max_length_mismatch():
-    """Проверяет, что длинна пароля не больше, чем 128 символов."""
+    """Проверяет, что длина пароля не больше, чем 128 символов."""
     from pydantic import ValidationError
 
     from app.users.schemas.users import UserCreate

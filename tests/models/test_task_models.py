@@ -45,7 +45,7 @@ def test_task_create_invalid_title(title: str) -> None:
     # Пытаемся создать задачу с недопустимым названием
     with pytest.raises(ValidationError) as exc_info:
         TaskCreate(
-            title="Invalid Title#!",
+            title=title,
             description="This task has an invalid title.",
             completed=False,
             assigned_to_id=1,

@@ -3,15 +3,14 @@
 """
 
 import pytest
-from pydantic import ValidationError
-
-from app.users.schemas.users import UserCreate
 
 
 def test_user_create_success() -> None:
     """
     Проверяет, что схема валидации работает корректно.
     """
+    from app.users.schemas.users import UserCreate
+
     user_data = {
         "username": "valid_username",
         "password": "pass",
@@ -29,6 +28,8 @@ def test_user_create_password_mismatch():
     """
     Проверяет, что схема валидации выбрасывает ошибку при несовпадении паролей.
     """
+    from app.users.schemas.users import UserCreate
+
     user_data = {
         "username": "valid_username",
         "password": "pass",
@@ -45,6 +46,9 @@ def test_username_pattern_mismatch():
     """
     Проверяет, что схема UserCreate выбрасывает ошибку при несоответствии пароля паттерну.
     """
+    from pydantic import ValidationError
+
+    from app.users.schemas.users import UserCreate
 
     user_data = {
         "username": "weak_username#!",

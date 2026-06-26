@@ -47,7 +47,7 @@ def test_task_create_success(test_db: Session, title: str) -> None:
     "title",
     ["!ask", "#ask", "tas!", "tas#", "ta!k", "ta#k", "@ask", "t$sk", "t%sk", "^ask", "tas&", "t*sk", "ta(k", "no-ask"],
 )
-def test_task_create_invalid_title(test_db: Session, title: str) -> None:
+def test_task_create_invalid_title(title: str) -> None:
     """Тест для создания задачи с недопустимым названием."""
     from pydantic import ValidationError
 
@@ -65,3 +65,23 @@ def test_task_create_invalid_title(test_db: Session, title: str) -> None:
         )
 
     assert "String should match pattern" in str(exc_info.value)
+
+
+def test_task_create_zero_title() -> None:
+    """Тест для создания задачи с пустым наименованием."""
+    from pydantic import ValidationError
+
+    from app.tasks.schemas.tasks import TaskCreate
+
+    # Пытаемся создать задачу с недопустимым названием
+    with pytest.raises(ValidationError) as exc_info:
+        TaskCreate(
+            title="",
+            description="String should have at least 1 character.",
+            completed=False,
+            assigned_to_id=1,
+            deadline=datetime.strptime("2024-12-31T23:59:59", "%Y-%m-%dT%H:%M:%S"),
+            priority=1,
+        )
+
+        assert "String should have at least 1 character" in str(exc_info.value)

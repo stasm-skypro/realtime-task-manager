@@ -57,7 +57,7 @@ class TaskService:
     def get_tasks(self) -> list[Task]:
         """
         Получает список задач.\n
-        -- Если задлачи не найдены, будет возвращен пустой список.
+        -- Если задачи не найдены, будет возвращен пустой список.
         """
         tasks: list[Task] = self.task_repository.get_ones_list()
         return tasks
@@ -80,7 +80,7 @@ class TaskService:
     def delete_task(self, task_id: int) -> None:
         """
         Удаляет существующую задачу по ее идентификатору.\n
-        -- Если задача не найдена, будет выброшено исключение .
+        -- Если задача не найдена, будет выброшено исключение TaskNotFoundException.
         -- Если пользователь не является владельцем задачи, будет выброшено исключение AccessDeniedException.
         """
         task: Task | None = self.task_repository.get_one_by_id(task_id)

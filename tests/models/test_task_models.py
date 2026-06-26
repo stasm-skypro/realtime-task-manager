@@ -11,7 +11,7 @@ import pytest
     "title", ["Test Task", "test task", "Test   Task", "Task 1", "task1", "tEst taSk", "A", "Задача"]
 )
 def test_task_create_success(title: str) -> None:
-    """Тест для создания задачи."""
+    """Проверяет, что схема валидации работает корректно."""
     from app.tasks.schemas.tasks import TaskCreate
 
     task_data = {
@@ -37,7 +37,7 @@ def test_task_create_success(title: str) -> None:
     ["!ask", "#ask", "tas!", "tas#", "ta!k", "ta#k", "@ask", "t$sk", "t%sk", "^ask", "tas&", "t*sk", "ta(k", "no-ask"],
 )
 def test_task_create_invalid_title(title: str) -> None:
-    """Тест для создания задачи с недопустимым названием."""
+    """Проверяет, что схема валидации выбрасывает ошибку при несоответствии названия паттерну."""
     from pydantic import ValidationError
 
     from app.tasks.schemas.tasks import TaskCreate
@@ -57,7 +57,7 @@ def test_task_create_invalid_title(title: str) -> None:
 
 
 def test_task_create_zero_title() -> None:
-    """Тест для создания задачи с пустым наименованием."""
+    """Проверяет, что схема валидации выбрасывает ошибку при пустом названии."""
     from pydantic import ValidationError
 
     from app.tasks.schemas.tasks import TaskCreate
@@ -77,7 +77,7 @@ def test_task_create_zero_title() -> None:
 
 
 def test_note_create_title_invalid_length() -> None:
-    """Тест для создания задачи с наименованием большой длины."""
+    """Проверяет, что схема валидации выбрасывает ошибку при превышении длины названия."""
     from pydantic import ValidationError
 
     from app.tasks.schemas.tasks import TaskCreate

@@ -1,5 +1,5 @@
 """
-Модуль для тестирования  pydantic-схем пользователя.
+Модуль для тестирования pydantic-схем пользователя.
 """
 
 import pytest
@@ -128,12 +128,12 @@ def test_password_max_length_mismatch():
 
     from app.users.schemas.users import UserCreate
 
-    ivnalid_pass = "pass" * 33  # Длина пароля более 128 символов
+    invalid_pass = "pass" * 33  # Длина пароля более 128 символов
 
     user_data = {
         "username": "valid_username",
-        "password": ivnalid_pass,
-        "password_confirm": ivnalid_pass,
+        "password": invalid_pass,
+        "password_confirm": invalid_pass,
     }
 
     with pytest.raises(ValidationError) as exc_info:

@@ -42,7 +42,7 @@ def auth_header(client: TestClient):
 
 
 def test_create_task_success(client: TestClient, auth_header: dict):
-    """Тест на успешное создание задачи."""
+    """Проверяет, что создание задачи работает корректно."""
     response = client.post(
         "/api/v1/tasks",
         json=task_data,
@@ -59,7 +59,7 @@ def test_create_task_success(client: TestClient, auth_header: dict):
 
 
 def test_create_task_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при создании задачи."""
+    """Проверяет, что отправляется WebSocket-событие при создании задачи."""
     with client.websocket_connect("/api/v1/tasks/ws") as websocket:
         response = client.post(
             "/api/v1/tasks",
@@ -75,7 +75,7 @@ def test_create_task_sends_websocket_event(client: TestClient, auth_header: dict
 
 
 def test_create_task_missing_title(client: TestClient, auth_header: dict):
-    """Тест на создание задачи без обязательного поля title."""
+    """Проверяет, что создание задачи с отсутствующим названием выбрасывает ошибку."""
     invalid_task_data = task_data.copy()
     del invalid_task_data["title"]
 
@@ -92,7 +92,7 @@ def test_create_task_missing_title(client: TestClient, auth_header: dict):
 
 
 def test_get_task_success(client: TestClient, auth_header: dict):
-    """Тест на успешное получение задачи."""
+    """Проверяет, что получение задачи по ID работает корректно."""
     # Сначала создаем задачу
     create_response = client.post(
         "/api/v1/tasks",
@@ -117,7 +117,7 @@ def test_get_task_success(client: TestClient, auth_header: dict):
 
 
 def test_get_task_not_found(client: TestClient, auth_header: dict):
-    """Тест на получение задачи по несуществующему ID."""
+    """Проверяет, что получение задачи по несуществующему ID выбрасывает ошибку."""
     get_response = client.get(
         "/api/v1/tasks/9999",
         headers=auth_header,
@@ -129,7 +129,7 @@ def test_get_task_not_found(client: TestClient, auth_header: dict):
 
 
 def test_get_tasks_success(client: TestClient, auth_header: dict):
-    """Тест на успешное получение списка задач."""
+    """Проверяет, что получение списка задач работает корректно."""
     # Сначала создаем несколько задач
     for i in range(3):
         client.post(
@@ -157,7 +157,7 @@ def test_get_tasks_success(client: TestClient, auth_header: dict):
 
 
 def test_get_tasks_empty(client: TestClient, auth_header: dict):
-    """Тест на получение списка задач, когда задач нет."""
+    """Проверяет, что получение списка задач без задач работает корректно."""
     # Получаем список задач
     get_response = client.get(
         "/api/v1/tasks",
@@ -171,7 +171,7 @@ def test_get_tasks_empty(client: TestClient, auth_header: dict):
 
 
 def test_update_task_success(client: TestClient, auth_header: dict):
-    """Тест на успешное обновление задачи."""
+    """Проверяет, что обновление задачи работает корректно."""
     # Сначала создаем задачу
     create_response = client.post(
         "/api/v1/tasks",
@@ -199,7 +199,7 @@ def test_update_task_success(client: TestClient, auth_header: dict):
 
 
 def test_update_task_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при обновлении задачи."""
+    """Проверяет, что отправляется WebSocket-событие при обновлении задачи."""
     create_response = client.post(
         "/api/v1/tasks",
         json=task_data,
@@ -225,7 +225,7 @@ def test_update_task_sends_websocket_event(client: TestClient, auth_header: dict
 
 
 def test_update_task_not_found(client: TestClient, auth_header: dict):
-    """Тест на обновление задачи по несуществующему ID."""
+    """Проверяет, что обновление задачи по несуществующему ID выбрасывает ошибку."""
     updated_task_data = task_data.copy()
     updated_task_data["title"] = "Updated Task Title"
 
@@ -241,7 +241,7 @@ def test_update_task_not_found(client: TestClient, auth_header: dict):
 
 
 def test_update_task_forbidden(client: TestClient, auth_header: dict):
-    """Тест на обновление задачи, когда пользователь не является владельцем."""
+    """Проверяет, что обновление задачи от имени другого пользователя выбрасывает ошибку."""
     # Сначала создаем задачу от имени другого пользователя
     client.post(
         "/api/v1/users/register",
@@ -282,7 +282,7 @@ def test_update_task_forbidden(client: TestClient, auth_header: dict):
 
 
 def test_update_task_invalid_data(client: TestClient, auth_header: dict):
-    """Тест на обновление задачи с невалидными данными."""
+    """Проверяет, что обновление задачи с невалидными данными выбрасывает ошибку."""
     # Сначала создаем задачу
     create_response = client.post(
         "/api/v1/tasks",
@@ -307,7 +307,7 @@ def test_update_task_invalid_data(client: TestClient, auth_header: dict):
 
 
 def test_delete_task_success(client: TestClient, auth_header: dict):
-    """Тест на успешное удаление задачи."""
+    """Проверяет, что удаление задачи работает корректно."""
     # Сначала создаем задачу
     create_response = client.post(
         "/api/v1/tasks",
@@ -337,7 +337,7 @@ def test_delete_task_success(client: TestClient, auth_header: dict):
 
 
 def test_delete_task_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при удалении задачи."""
+    """Проверяет, что отправляется WebSocket-событие при удалении задачи."""
     create_response = client.post(
         "/api/v1/tasks",
         json=task_data,
@@ -357,7 +357,7 @@ def test_delete_task_sends_websocket_event(client: TestClient, auth_header: dict
 
 
 def test_delete_task_not_found(client: TestClient, auth_header: dict):
-    """Тест на удаление задачи по несуществующему ID."""
+    """Проверяет, что удаление задачи по несуществующему ID выбрасывает ошибку."""
     delete_response = client.delete(
         "/api/v1/tasks/9999",
         headers=auth_header,
@@ -369,7 +369,7 @@ def test_delete_task_not_found(client: TestClient, auth_header: dict):
 
 
 def test_delete_task_forbidden(client: TestClient, auth_header: dict):
-    """Тест на удаление задачи, когда пользователь не является владельцем."""
+    """Проверяет, что удаление задачи от имени другого пользователя выбрасывает ошибку."""
     # Сначала создаем задачу от имени другого пользователя
     client.post(
         "/api/v1/users/register",

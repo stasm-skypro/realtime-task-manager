@@ -16,6 +16,9 @@ security = HTTPBearer()
 
 
 def create_access_token(data: dict) -> str:
+    """
+    Создает токен доступа на основе переданных данных.
+    """
     payload: dict = data.copy()
     payload["exp"] = datetime.now(tz=UTC) + timedelta(minutes=30)
 

@@ -24,6 +24,9 @@ class UserRepository(BaseRepository):
         super().__init__(db, User)
 
     def get_user_by_username(self, username: str) -> User | None:
+        """
+        Получает пользователя по его имени пользователя.
+        """
         stmt = select(User).where(User.username == username)
         user: User | None = self.db.scalar(stmt)
         return user

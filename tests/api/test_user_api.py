@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 
 def test_create_user_success(client: TestClient):
-    """Тест на успешное создание пользователя."""
+    """Проверяет, что создание пользователя работает корректно."""
     response = client.post(
         "/api/v1/users/register",
         json={
@@ -24,7 +24,7 @@ def test_create_user_success(client: TestClient):
 
 
 def test_create_user_already_exists(client: TestClient):
-    """Тест на создание пользователя с уже существующим именем."""
+    """Проверяет, что создание пользователя с уже существующим именем выбрасывает ошибку."""
     # Сначала создаем пользователя
     client.post(
         "/api/v1/users/register",
@@ -53,7 +53,7 @@ def test_create_user_already_exists(client: TestClient):
 
 
 def test_login_user_success(client: TestClient):
-    """Тест на успешную аутентификацию пользователя."""
+    """Проверяет, что аутентификация пользователя работает корректно."""
     # Сначала регистрируем пользователя
     client.post(
         "/api/v1/users/register",
@@ -81,7 +81,7 @@ def test_login_user_success(client: TestClient):
 
 
 def test_login_user_invalid_credentials(client: TestClient):
-    """Тест на аутентификацию пользователя с неверным паролем."""
+    """Проверяет, что аутентификация пользователя с неверными данными выбрасывает ошибку."""
     # Сначала регистрируем пользователя
     client.post(
         "/api/v1/users/register",
@@ -108,7 +108,7 @@ def test_login_user_invalid_credentials(client: TestClient):
 
 
 def test_get_me_success(client: TestClient):
-    """Тест на получение информации о текущем пользователе."""
+    """Проверяет, что получение информации о текущем пользователе работает корректно."""
     # Сначала регистрируем пользователя
     register_response = client.post(
         "/api/v1/users/register",
@@ -143,7 +143,7 @@ def test_get_me_success(client: TestClient):
 
 
 def test_get_me_unauthorized(client: TestClient):
-    """Тест на получение информации о текущем пользователе без токена."""
+    """Проверяет, что получение информации о текущем пользователе без авторизации выбрасывает ошибку."""
     get_me_response = client.get("/api/v1/users/me")
     assert get_me_response.status_code == 401
     data = get_me_response.json()
@@ -151,7 +151,7 @@ def test_get_me_unauthorized(client: TestClient):
 
 
 def test_get_user_success(client: TestClient):
-    """Тест на получение информации о пользователе по ID."""
+    """Проверяет, что получение информации о пользователе работает корректно."""
     # Сначала регистрируем пользователя
     register_response = client.post(
         "/api/v1/users/register",
@@ -175,7 +175,7 @@ def test_get_user_success(client: TestClient):
 
 
 def test_get_user_not_found(client: TestClient):
-    """Тест на получение информации о пользователе по несуществующему ID."""
+    """Проверяет, что получение информации о несуществующем пользователе выбрасывает ошибку."""
     get_user_response = client.get("/api/v1/users/9999")
     assert get_user_response.status_code == 404
     data = get_user_response.json()
@@ -183,7 +183,7 @@ def test_get_user_not_found(client: TestClient):
 
 
 def test_get_users_success(client: TestClient):
-    """Тест на получение списка пользователей."""
+    """Проверяет, что получение списка пользователей работает корректно."""
     # Сначала регистрируем нескольких пользователей
     for i in range(3):
         client.post(
@@ -205,7 +205,7 @@ def test_get_users_success(client: TestClient):
 
 
 def test_get_users_not_found(client: TestClient):
-    """Тест на получение списка пользователей, когда пользователей нет."""
+    """Проверяет, что получение списка пользователей без пользователей выбрасывает ошибку."""
     # Удаляем всех пользователей (предполагается, что в тестовой базе данных есть функция для этого)
     client.delete("/api/v1/users/")
 
@@ -217,7 +217,7 @@ def test_get_users_not_found(client: TestClient):
 
 
 def test_delete_user_success(client: TestClient):
-    """Тест на успешное удаление пользователя."""
+    """Проверяет, что удаление пользователя работает корректно."""
     # Сначала регистрируем пользователя
     register_response = client.post(
         "/api/v1/users/register",

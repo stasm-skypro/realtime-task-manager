@@ -10,7 +10,7 @@ from sqlalchemy.orm.session import Session
     "title", ["Test Note", "test note", "Test   Note", "Note 1", "note1", "tEst noTe", "A", "Заметка"]
 )
 def test_note_create_success(test_db: Session, title: str) -> None:
-    """Тест для создания заметки."""
+    """Проверяет, что схема валидации работает корректно."""
     from app.notes.schemas.notes import NoteCreate
 
     # Создаем тестовую задачу
@@ -46,7 +46,7 @@ def test_note_create_success(test_db: Session, title: str) -> None:
     ],
 )
 def test_note_create_invalid_title(title: str) -> None:
-    """Тест для создания заметки с недопустимым названием."""
+    """Проверяет, что схема валидации выбрасывает ошибку при несоответствии названия паттерну."""
     from pydantic import ValidationError
 
     from app.notes.schemas.notes import NoteCreate
@@ -63,7 +63,7 @@ def test_note_create_invalid_title(title: str) -> None:
 
 
 def test_note_create_zero_title() -> None:
-    """Тест для создания заметки с пустым наименованием."""
+    """Проверяет, что схема валидации выбрасывает ошибку при пустом названии."""
     from pydantic import ValidationError
 
     from app.notes.schemas.notes import NoteCreate
@@ -80,7 +80,7 @@ def test_note_create_zero_title() -> None:
 
 
 def test_note_create_title_invalid_length() -> None:
-    """Тест для создания заметки с наименованием большой длины."""
+    """Проверяет, что схема валидации выбрасывает ошибку при превышении длины названия."""
     from pydantic import ValidationError
 
     from app.notes.schemas.notes import NoteCreate
@@ -97,7 +97,7 @@ def test_note_create_title_invalid_length() -> None:
 
 @pytest.mark.parametrize("rate", [0, 1, 2, 3, 4, 5])
 def test_note_valid_rate(rate: int):
-    """Тест для создания заметки с допустимым рейтингом."""
+    """Проверяет, что схема валидации работает корректно."""
     from app.notes.schemas.notes import NoteCreate
 
     note = NoteCreate(
@@ -111,7 +111,7 @@ def test_note_valid_rate(rate: int):
 
 @pytest.mark.parametrize("rate", [-1, 6, 10, 100])
 def test_note_create_invalid_rate(rate: int) -> None:
-    """Тест для создания заметки с недопустимым рейтингом."""
+    """Проверяет, что схема валидации выбрасывает ошибку при некорректном значении рейтинга."""
     from pydantic import ValidationError
 
     from app.notes.schemas.notes import NoteCreate

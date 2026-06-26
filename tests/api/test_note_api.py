@@ -39,7 +39,7 @@ def auth_header(client: TestClient):
 
 
 def test_create_note_success(client: TestClient, auth_header: dict):
-    """Тест на успешное создание за заметки."""
+    """Проверяет, что создание заметки работает корректно."""
     response = client.post(
         "/api/v1/notes",
         json=note_data,
@@ -55,7 +55,7 @@ def test_create_note_success(client: TestClient, auth_header: dict):
 
 
 def test_create_note_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при создании заметки."""
+    """Проверяет, что отправляется WebSocket-событие при создании заметки."""
     with client.websocket_connect("/api/v1/notes/ws") as websocket:
         response = client.post(
             "/api/v1/notes",
@@ -71,7 +71,7 @@ def test_create_note_sends_websocket_event(client: TestClient, auth_header: dict
 
 
 def test_create_note_missing_title(client: TestClient, auth_header: dict):
-    """Тест на создание заметки без обязательного поля title."""
+    """Проверяет, что создание заметки с отсутствующим названием выбрасывает ошибку."""
     invalid_note_data = note_data.copy()
     del invalid_note_data["title"]
 
@@ -88,7 +88,7 @@ def test_create_note_missing_title(client: TestClient, auth_header: dict):
 
 
 def test_get_note_success(client: TestClient, auth_header: dict):
-    """Тест на успешное получение заметки."""
+    """Проверяет, что получение заметки по ID работает корректно."""
     # Сначала создаем заметку
     create_response = client.post(
         "/api/v1/notes",
@@ -112,7 +112,7 @@ def test_get_note_success(client: TestClient, auth_header: dict):
 
 
 def test_get_note_not_found(client: TestClient, auth_header: dict):
-    """Тест на получение заметки по несуществующему ID."""
+    """Проверяет, что получение заметки по несуществующему ID выбрасывает ошибку."""
     get_response = client.get(
         "/api/v1/notes/9999",
         headers=auth_header,
@@ -124,7 +124,7 @@ def test_get_note_not_found(client: TestClient, auth_header: dict):
 
 
 def test_get_notes_success(client: TestClient, auth_header: dict):
-    """Тест на успешное получение списка заметок."""
+    """Проверяет, что получение списка заметок работает корректно."""
     # Сначала создаем несколько заметок
     for i in range(3):
         client.post(
@@ -149,7 +149,7 @@ def test_get_notes_success(client: TestClient, auth_header: dict):
 
 
 def test_get_notes_empty(client: TestClient, auth_header: dict):
-    """Тест на получение списка заметок, когда заметок нет."""
+    """Проверяет, что получение списка заметок без заметок работает корректно."""
     # Получаем список заметок
     get_response = client.get(
         "/api/v1/notes",
@@ -163,7 +163,7 @@ def test_get_notes_empty(client: TestClient, auth_header: dict):
 
 
 def test_update_note_success(client: TestClient, auth_header: dict):
-    """Тест на успешное обновление заметки."""
+    """Проверяет, что обновление заметки работает корректно."""
     # Сначала создаем заметку
     create_response = client.post(
         "/api/v1/notes",
@@ -190,7 +190,7 @@ def test_update_note_success(client: TestClient, auth_header: dict):
 
 
 def test_update_note_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при обновлении заметки."""
+    """Проверяет, что отправляется WebSocket-событие при обновлении заметки."""
     create_response = client.post(
         "/api/v1/notes",
         json=note_data,
@@ -216,7 +216,7 @@ def test_update_note_sends_websocket_event(client: TestClient, auth_header: dict
 
 
 def test_update_note_not_found(client: TestClient, auth_header: dict):
-    """Тест на обновление заметки по несуществующему ID."""
+    """Проверяет, что обновление заметки по несуществующему ID выбрасывает ошибку."""
     updated_note_data = note_data.copy()
     updated_note_data["title"] = "Updated Note Title"
 
@@ -232,7 +232,7 @@ def test_update_note_not_found(client: TestClient, auth_header: dict):
 
 
 def test_update_note_forbidden(client: TestClient, auth_header: dict):
-    """Тест на обновление заметки, когда пользователь не является владельцем."""
+    """Проверяет, что обновление заметки от имени другого пользователя выбрасывает ошибку."""
     # Сначала создаем заметку от имени другого пользователя
     client.post(
         "/api/v1/users/register",
@@ -273,7 +273,7 @@ def test_update_note_forbidden(client: TestClient, auth_header: dict):
 
 
 def test_update_note_invalid_data(client: TestClient, auth_header: dict):
-    """Тест на обновление заметки с невалидными данными."""
+    """Проверяет, что обновление заметки с невалидными данными выбрасывает ошибку."""
     # Сначала создаем заметку
     create_response = client.post(
         "/api/v1/notes",
@@ -298,7 +298,7 @@ def test_update_note_invalid_data(client: TestClient, auth_header: dict):
 
 
 def test_delete_note_success(client: TestClient, auth_header: dict):
-    """Тест на успешное удаление заметки."""
+    """Проверяет, что удаление заметки работает корректно."""
     # Сначала создаем заметку
     create_response = client.post(
         "/api/v1/notes",
@@ -328,7 +328,7 @@ def test_delete_note_success(client: TestClient, auth_header: dict):
 
 
 def test_delete_note_sends_websocket_event(client: TestClient, auth_header: dict):
-    """Тест на отправку WebSocket-события при удалении заметки."""
+    """Проверяет, что отправляется WebSocket-событие при удалении заметки."""
     create_response = client.post(
         "/api/v1/notes",
         json=note_data,
@@ -348,7 +348,7 @@ def test_delete_note_sends_websocket_event(client: TestClient, auth_header: dict
 
 
 def test_delete_note_not_found(client: TestClient, auth_header: dict):
-    """Тест на удаление заметки по несуществующему ID."""
+    """Проверяет, что удаление заметки по несуществующему ID выбрасывает ошибку."""
     delete_response = client.delete(
         "/api/v1/notes/9999",
         headers=auth_header,
@@ -360,7 +360,7 @@ def test_delete_note_not_found(client: TestClient, auth_header: dict):
 
 
 def test_delete_note_forbidden(client: TestClient, auth_header: dict):
-    """Тест на удаление заметки, когда пользователь не является владельцем."""
+    """Проверяет, что удаление заметки от имени другого пользователя выбрасывает ошибку."""
     # Сначала создаем заметку от имени другого пользователя
     client.post(
         "/api/v1/users/register",

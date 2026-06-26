@@ -79,7 +79,7 @@ def test_username_min_length_mismatch():
     with pytest.raises(ValidationError) as exc_info:
         UserCreate(**user_data)
 
-    assert "String should have at least 1 characters" in str(exc_info)
+    assert "String should have at least 1 character" in str(exc_info)
 
 
 def test_username_max_length_mismatch():

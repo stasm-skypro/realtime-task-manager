@@ -43,7 +43,11 @@ def test_task_create_success(test_db: Session, title: str) -> None:
     assert task.priority == 1
 
 
-def test_task_create_invalid_title(test_db):
+@pytest.mark.parametrize(
+    "title",
+    ["!ask", "#ask", "tas!", "tas#", "ta!k", "ta#k", "@ask", "t$sk", "t%sk", "^ask", "tas&", "t*sk", "ta(k", "no-ask"],
+)
+def test_task_create_invalid_title(test_db: Session, title: str) -> None:
     """Тест для создания задачи с недопустимым названием."""
     from pydantic import ValidationError
 

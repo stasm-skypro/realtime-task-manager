@@ -88,6 +88,22 @@ def test_note_create_zero_title() -> None:
     assert "String should have at least 1 character" in str(exc_info.value)
 
 
+def test_note_create_title_invalid_length():
+    """Тест для создания заметки с наименованием большой длинны."""
+    from pydantic import ValidationError
+
+    from app.notes.schemas.notes import NoteCreate
+
+    with pytest.raises(ValidationError) as exc_info:
+        NoteCreate(
+            title="Test Title with length greater than 30",
+            content="This task has an invalid title.",
+            rate=1,
+        )
+
+    assert "String should have at most 30 characters" in str(exc_info.value)
+
+
 @pytest.mark.parametrize("rate", [0, 1, 2, 3, 4, 5])
 def test_note_valid_rate(rate: int):
     """Тест для создания заметки с допустимым рейтингом."""

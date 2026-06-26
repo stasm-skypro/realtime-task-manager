@@ -24,7 +24,7 @@ class NoteService:
     таких как получение информации о заметке, создание новой заметки и удаление существующей заметки.
     """
 
-    def __init__(self, db: Session, note_repository: NoteRepository, current_user_id: int):
+    def __init__(self, db: Session, note_repository: NoteRepository, current_user_id: int) -> None:
         self.db = db
         self.note_repository = note_repository
         self.current_user_id = current_user_id

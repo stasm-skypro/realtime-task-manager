@@ -5,16 +5,20 @@
 from datetime import datetime
 
 import pytest
+from sqlalchemy.orm import Session
 
 
-def test_task_create_success(test_db):
+@pytest.mark.parametrize(
+    "title", ["Test Task", "test task", "Test   Task", "Task 1", "task1", "tEst taSk", "A", "Задача"]
+)
+def test_task_create_success(test_db: Session, title: str) -> None:
     """Тест для создания задачи."""
     from app.tasks.models.tasks import Task
     from app.tasks.schemas.tasks import TaskCreate
 
     # Создаем тестовую задачу
     task_data = TaskCreate(
-        title="Test Task",
+        title=title,
         description="This is a test task.",
         completed=False,
         assigned_to_id=1,
@@ -31,7 +35,7 @@ def test_task_create_success(test_db):
     # Проверяем, что задача была создана
     assert task.id is not None
     assert task.owner_id is not None
-    assert task.title == "Test Task"
+    assert task.title == title
     assert task.description == "This is a test task."
     assert task.completed is False
     assert task.assigned_to_id == 1

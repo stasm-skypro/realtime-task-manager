@@ -27,7 +27,7 @@ def create_task_event(event: str, task: Task) -> dict:
 
 
 @router.websocket("/ws")
-async def task_updates_ws(websocket: WebSocket):
+async def task_updates_ws(websocket: WebSocket) -> None:
     """
     WebSocket-канал обновлений задач.
 
@@ -47,7 +47,7 @@ def create_task(
     task_data: TaskCreate,
     task_service: Annotated[TaskService, Depends(get_task_service)],
     background_tasks: BackgroundTasks,
-):
+) -> Task:
     """
     Создает новую задачу с предоставленными данными.\n
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
@@ -64,7 +64,7 @@ def create_task(
 def get_task(
     task_id: int,
     task_service: Annotated[TaskService, Depends(get_task_service)],
-):
+) -> Task:
     """
     Получает задачу по ее ID.
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
@@ -79,7 +79,7 @@ def get_task(
 @router.get("/", summary="Получить список всех задач", response_model=list[TaskReturn])
 def get_tasks(
     task_service: Annotated[TaskService, Depends(get_task_service)],
-):
+) -> list[Task]:
     """
     Получает список всех задач.\n
     -- Если задач нет, то будет возращен пустой список.
@@ -94,7 +94,7 @@ def update_task(
     task_data: TaskCreate,
     task_service: Annotated[TaskService, Depends(get_task_service)],
     background_tasks: BackgroundTasks,
-):
+) -> Task:
     """
     Обновляет задачу по ее ID.\n
     -- Если задача не найдена, будет выброшено исключение HTTP 404.
@@ -115,7 +115,7 @@ def delete_task(
     task_id: int,
     task_service: Annotated[TaskService, Depends(get_task_service)],
     background_tasks: BackgroundTasks,
-):
+) -> None:
     """
     Удаляет задачу по ее ID.\n
     -- Если задача не найдена, будет выброшено исключение HTTP 404.

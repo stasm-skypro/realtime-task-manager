@@ -24,7 +24,7 @@ class TaskService:
     таких как получение информации о задаче, создание новой задачи и удаление существующей задачи.
     """
 
-    def __init__(self, db: Session, task_repository: TaskRepository, current_user_id: int):
+    def __init__(self, db: Session, task_repository: TaskRepository, current_user_id: int) -> None:
         self.db = db
         self.task_repository = task_repository
         self.current_user_id = current_user_id

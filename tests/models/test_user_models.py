@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from app.users.schemas.users import UserCreate
 
 
-def test_user_create_success():
+def test_user_create_success() -> None:
     """
     Проверяет, что схема валидации работает корректно.
     """
@@ -43,7 +43,7 @@ def test_user_create_password_mismatch():
 
 def test_username_pattern_mismatch():
     """
-    Проверяет, что схема UserCretae выбрасывает ошибку при несоответствии пароля паттерну.
+    Проверяет, что схема UserCreate выбрасывает ошибку при несоответствии пароля паттерну.
     """
 
     user_data = {

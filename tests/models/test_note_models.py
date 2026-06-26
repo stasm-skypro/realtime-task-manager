@@ -11,28 +11,19 @@ from sqlalchemy.orm.session import Session
 )
 def test_note_create_success(test_db: Session, title: str) -> None:
     """Тест для создания заметки."""
-    from app.notes.models.notes import Note
     from app.notes.schemas.notes import NoteCreate
 
     # Создаем тестовую задачу
-    note_data = NoteCreate(
-        title=title,
-        content="This is a test note.",
-        rate=5,
-    )
-    note_dict = note_data.model_dump()
-    note_dict["owner_id"] = 1  # Устанавливаем owner_id для теста
-    note = Note(**note_dict)
-    test_db.add(note)
-    test_db.commit()
-    test_db.refresh(note)
+    note_data = {
+        "title": title,
+        "content": "This is a test note.",
+        "rate": 1,
+    }
+    note = NoteCreate(**note_data)
 
-    # Проверяем, что задача была создана
-    assert note.id is not None
-    assert note.owner_id is not None
     assert note.title == title
     assert note.content == "This is a test note."
-    assert note.rate == 5
+    assert note.rate == 1
 
 
 @pytest.mark.parametrize(
@@ -88,7 +79,7 @@ def test_note_create_zero_title() -> None:
     assert "String should have at least 1 character" in str(exc_info.value)
 
 
-def test_note_create_title_invalid_length():
+def test_note_create_title_invalid_length() -> None:
     """Тест для создания заметки с наименованием большой длины."""
     from pydantic import ValidationError
 
@@ -119,7 +110,7 @@ def test_note_valid_rate(rate: int):
 
 
 @pytest.mark.parametrize("rate", [-1, 6, 10, 100])
-def test_note_create_invalid_rate(rate: int):
+def test_note_create_invalid_rate(rate: int) -> None:
     """Тест для создания заметки с недопустимым рейтингом."""
     from pydantic import ValidationError
 

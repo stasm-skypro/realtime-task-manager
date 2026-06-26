@@ -16,5 +16,5 @@ class User(Base):
     __tablename__ = "user"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    username: Mapped[str] = mapped_column(String(30), unique=True, index=True)
-    password: Mapped[str] = mapped_column(String(128))
+    username: Mapped[str] = mapped_column(String(30), unique=True, index=True, nullable=False)
+    password: Mapped[str] = mapped_column(String(128), nullable=False)

@@ -24,7 +24,7 @@ def test_user_create_success() -> None:
     assert user.password_confirm == "pass"
 
 
-def test_user_create_password_mismatch():
+def test_user_create_password_mismatch() -> None:
     """
     Проверяет, что схема валидации выбрасывает ошибку при несовпадении паролей.
     """
@@ -42,7 +42,7 @@ def test_user_create_password_mismatch():
     assert "Passwords do not match" in str(exc_info)
 
 
-def test_username_pattern_mismatch():
+def test_username_pattern_mismatch() -> None:
     """
     Проверяет, что схема UserCreate выбрасывает ошибку при несоответствии пароля паттерну.
     """

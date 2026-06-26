@@ -101,7 +101,6 @@ def delete_user(
     -- Если пользователь не найден, будет выброшено исключение HTTP 404.
     """
     try:
-        response = user_service.delete_user(user_id)
+        user_service.delete_user(user_id)
     except UserNotFoundException as e:
         raise HTTPException(status_code=404, detail=f"Пользователь с ID {user_id} не найден") from e
-    return {"deleted": response}

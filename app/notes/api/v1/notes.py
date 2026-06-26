@@ -27,7 +27,7 @@ def create_note_event(event: str, note: Note) -> dict:
 
 
 @router.websocket("/ws")
-async def note_updates_ws(websocket: WebSocket):
+async def note_updates_ws(websocket: WebSocket) -> None:
     """
     WebSocket-канал обновлений заметок.
 
@@ -47,7 +47,7 @@ def create_task(
     note_data: NoteCreate,
     note_service: Annotated[NoteService, Depends(get_note_service)],
     background_tasks: BackgroundTasks,
-):
+) -> Note:
     """
     Создает новую заметку с предоставленными данными.\n
     -- Если заметка с таким названием уже существует, будет выброшено исключение HTTP 409.
@@ -64,7 +64,7 @@ def create_task(
 def get_note(
     note_id: int,
     note_service: Annotated[NoteService, Depends(get_note_service)],
-):
+) -> Note:
     """
     Получает заметку по ее ID.
     -- Если заметка не найдена, будет выброшено исключение HTTP 404.
@@ -79,7 +79,7 @@ def get_note(
 @router.get("/", summary="Получить список всех заметок", response_model=list[NoteReturn])
 def get_notes(
     note_service: Annotated[NoteService, Depends(get_note_service)],
-):
+) -> list[Note]:
     """
     Получает список всех заметок.\n
     -- Если заметок нет, то будет возращен пустой список.
@@ -94,7 +94,7 @@ def update_task(
     note_data: NoteCreate,
     note_service: Annotated[NoteService, Depends(get_note_service)],
     background_tasks: BackgroundTasks,
-):
+) -> Note:
     """
     Обновляет заметку по ее ID.\n
     -- Если заметка не найдена, будет выброшено исключение HTTP 404.
@@ -115,7 +115,7 @@ def delete_note(
     note_id: int,
     note_service: Annotated[NoteService, Depends(get_note_service)],
     background_tasks: BackgroundTasks,
-):
+) -> None:
     """
     Удаляет заметку по ее ID.\n
     -- Если заметка не найдена, будет выброшено исключение HTTP 404.

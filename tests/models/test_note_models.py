@@ -89,7 +89,7 @@ def test_note_create_zero_title() -> None:
 
 
 def test_note_create_title_invalid_length():
-    """Тест для создания заметки с наименованием большой длинны."""
+    """Тест для создания заметки с наименованием большой длины."""
     from pydantic import ValidationError
 
     from app.notes.schemas.notes import NoteCreate

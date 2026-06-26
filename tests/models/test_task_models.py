@@ -85,3 +85,22 @@ def test_task_create_zero_title() -> None:
         )
 
         assert "String should have at least 1 character" in str(exc_info.value)
+
+
+def test_note_create_title_invalid_length() -> None:
+    """Тест для создания задачи с наименованием большой длины."""
+    from pydantic import ValidationError
+
+    from app.tasks.schemas.tasks import TaskCreate
+
+    with pytest.raises(ValidationError) as exc_info:
+        TaskCreate(
+            title="Test Title with length greater than 30",
+            description="String should have at least 1 character.",
+            completed=False,
+            assigned_to_id=1,
+            deadline=datetime.strptime("2024-12-31T23:59:59", "%Y-%m-%dT%H:%M:%S"),
+            priority=1,
+        )
+
+    assert "String should have at most 30 characters" in str(exc_info.value)

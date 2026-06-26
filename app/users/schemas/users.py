@@ -12,7 +12,7 @@ class UserBase(BaseModel):
     Базовая модель пользователя, содержащая общие поля для создания и возврата данных о пользователе.
     """
 
-    username: str = Field(..., description="Имя пользователя", max_length=30, pattern=CHARACTER_PATTERN)
+    username: str = Field(..., description="Имя пользователя", min_length=1, max_length=30, pattern=CHARACTER_PATTERN)
 
 
 class UserCreate(UserBase):
@@ -20,8 +20,8 @@ class UserCreate(UserBase):
     Модель для создания нового пользователя, включающая поля для пароля и его подтверждения.
     """
 
-    password: str = Field(..., description="Пароль пользователя", max_length=128)
-    password_confirm: str = Field(..., description="Подтверждение пароля", max_length=128)
+    password: str = Field(..., description="Пароль пользователя", min_length=4, max_length=128)
+    password_confirm: str = Field(..., description="Подтверждение пароля", min_length=4, max_length=128)
 
     @model_validator(mode="after")
     def passwords_match(self):

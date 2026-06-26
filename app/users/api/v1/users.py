@@ -19,7 +19,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 def create_user(
     user_data: UserCreate,
     user_service: Annotated[UserService, Depends(get_user_service)],
-):
+) -> User:
     """
     Создаёт нового пользователя с предоставленными данными.\n
     -- Если пользователь с таким именем уже существует, будет выброшено исключение HTTP 409.
@@ -67,7 +67,7 @@ def get_me(current_user: Annotated[User, Depends(get_current_user)]) -> dict:
 def get_user(
     user_id: int,
     user_service: Annotated[UserService, Depends(get_user_service)],
-):
+) -> User:
     """
     Получает информацию о пользователе по его ID.\n
     -- Если пользователь не найден, будет выброшено исключение HTTP 404.
@@ -82,7 +82,7 @@ def get_user(
 @router.get("/", summary="Получить список пользователей", response_model=list[UserReturn])
 def get_users(
     user_service: Annotated[UserService, Depends(get_user_service)],
-):
+) -> list[User]:
     """
     Получает список пользователей.\n
     -- Если пользователей нет, то вернётся пустой список.
@@ -95,7 +95,7 @@ def get_users(
 def delete_user(
     user_id: int,
     user_service: Annotated[UserService, Depends(get_user_service)],
-):
+) -> None:
     """
     Удаляет пользователя с ID.\n
     -- Если пользователь не найден, будет выброшено исключение HTTP 404.
